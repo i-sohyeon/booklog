@@ -14,14 +14,14 @@
     display: flex;
     flex-direction: column;
     padding: var(--space-10);
-    background: var(--plum-900);
-    color: var(--paper-50);
+    background: var(--color-surface-brand);
+    color: var(--color-on-brand);
     overflow: hidden;
     a {
-      color: var(--paper-50);
+      color: var(--color-on-brand);
     }
     em {
-      color: var(--ochre-400) !important;
+      color: var(--color-accent) !important;
     }
   }
 }
@@ -38,7 +38,7 @@
 .brandSub {
   margin-top: var(--space-4);
   font-size: var(--text-body);
-  color: var(--plum-200);
+  color: var(--color-on-brand-subtle);
 }
 .spines {
   display: flex;
@@ -46,16 +46,16 @@
   gap: 6px;
   height: 140px;
   padding-bottom: 6px;
-  border-bottom: 3px solid rgb(255 255 255 / 0.18);
+  border-bottom: 3px solid var(--color-divider-on-brand);
   span {
     width: 26px;
-    border-radius: 3px 3px 0 0;
+    border-radius: var(--radius-xs) var(--radius-xs) 0 0;
   }
-  [data-c='plum'] { height: 110px; background: var(--plum-400); }
+  [data-c='plum'] { height: 110px; background: var(--plum-400); } // 장식 그림: 원시 팔레트 직접 사용
   [data-c='ochre'] { height: 132px; background: var(--ochre-400); }
-  [data-c='sage'] { height: 96px; background: #6f9a7a; width: 20px; }
-  [data-c='clay'] { height: 124px; background: #c46a4c; }
-  [data-c='navy'] { height: 104px; background: #42557f; width: 32px; }
+  [data-c='sage'] { height: 96px; background: var(--art-sage); width: 20px; }
+  [data-c='clay'] { height: 124px; background: var(--art-clay); }
+  [data-c='navy'] { height: 104px; background: var(--art-navy); width: 32px; }
   [data-c='plum2'] { height: 88px; background: var(--plum-200); transform: rotate(10deg); transform-origin: bottom left; margin-left: 4px; }
   [data-c='ink'] { display: none; }
 }
@@ -84,8 +84,8 @@
   font-weight: var(--font-bold);
   color: var(--color-text-tertiary);
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
   &:hover {
     color: var(--color-text);
@@ -117,20 +117,20 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--ochre-100);
-  color: #5e3d0b;
+  background: var(--color-notice-bg);
+  color: var(--color-on-notice);
   font-size: var(--text-caption);
   line-height: var(--leading-body);
   svg {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     margin-top: 2px;
   }
   code {
     padding: 1px 4px;
-    border-radius: 4px;
-    background: rgb(255 255 255 / 0.6);
+    border-radius: var(--radius-xs);
+    background: var(--color-surface-glass);
     font-size: 0.95em;
   }
 }

@@ -12,7 +12,7 @@
   }
 }
 .hero {
-  --tint: var(--plum-50);
+  --tint: var(--tint-plum);
   display: flex;
   justify-content: center;
   padding: calc(env(safe-area-inset-top) + 72px) var(--page-gutter) var(--space-10);
@@ -20,13 +20,13 @@
   @include up('lg') {
     padding-top: var(--space-16);
   }
-  &[data-tone='forest'] { --tint: #e6eee8; }
-  &[data-tone='navy'] { --tint: #e5e8f0; }
-  &[data-tone='clay'] { --tint: #f5e6df; }
-  &[data-tone='mustard'] { --tint: #ecebf3; }
-  &[data-tone='charcoal'] { --tint: #ebebee; }
-  &[data-tone='rose'] { --tint: #f6e7e4; }
-  &[data-tone='sea'] { --tint: #e2eef0; }
+  &[data-tone='forest'] { --tint: var(--tint-forest); }
+  &[data-tone='navy'] { --tint: var(--tint-navy); }
+  &[data-tone='clay'] { --tint: var(--tint-clay); }
+  &[data-tone='mustard'] { --tint: var(--tint-mustard); }
+  &[data-tone='charcoal'] { --tint: var(--tint-charcoal); }
+  &[data-tone='rose'] { --tint: var(--tint-rose); }
+  &[data-tone='sea'] { --tint: var(--tint-sea); }
 }
 .cover {
   width: 168px;
@@ -38,10 +38,15 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
-  max-width: calc(720px + var(--page-gutter) * 2);
+  gap: var(--section-gap); // 섹션 간격 24 / 32 (#42)
+  max-width: calc(var(--page-max-narrow) + var(--page-gutter) * 2); // 읽기 폭 (#31)
   margin-inline: auto;
   padding: var(--space-6) var(--page-gutter) 0;
+}
+.intro {
+  // 섹션 간격(--section-gap)과 무관하게 고정 — 예전 음수 margin 은 섹션 간격 40px 기준이라 24/32 로 바뀌며 겹쳤어요
+  display: flex;
+  flex-direction: column;
 }
 .head {
   display: flex;
@@ -68,7 +73,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-top: calc(var(--space-4) * -1);
+  margin-top: var(--space-6); // 머리말 → 상태 버튼 24px (변경 전과 같음)
 }
 .statusBtn {
   display: flex;
@@ -86,8 +91,8 @@
   color: var(--color-text-secondary);
   transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   svg {
-    width: 22px;
-    height: 22px;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
     stroke-width: 1.75;
   }
   &:hover {
@@ -101,7 +106,7 @@
 }
 .textBtn {
   align-self: center;
-  margin-top: calc(var(--space-8) * -1);
+  margin-top: var(--space-2); // 상태 버튼 · 내 기록 → 리스트 담기 8px (변경 전과 같음)
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -110,8 +115,8 @@
   font-weight: var(--font-bold);
   color: var(--color-text-tertiary);
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
 }
 .textBtn:hover {
@@ -140,8 +145,8 @@
   color: var(--color-text-secondary);
   text-align: left;
   svg {
-    width: 14px;
-    height: 14px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     flex-shrink: 0;
   }
   > span:first-of-type {
@@ -158,7 +163,7 @@
   color: var(--color-text-brand);
 }
 .mine {
-  margin-top: calc(var(--space-7, 28px) * -1);
+  margin-top: var(--space-5); // 상태 버튼 → 내 기록 카드 20px (QA)
 }
 .mineLabel {
   display: inline-flex;
@@ -168,8 +173,8 @@
   font-weight: var(--font-bold);
   color: var(--status-done);
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
 }
 .mineLine {

@@ -8,8 +8,9 @@ import { requireLogin } from '@/store/loginGate';
 import styles from './RecordFab.module.scss';
 
 /**
- * 모바일 플로팅 버튼 — 하단 탭 바 위 오른쪽 (탭 바와 16px 간격).
+ * 모바일 플로팅 버튼 — 하단 탭 바 위 오른쪽 (탭 바와 16px 간격). 모든 화면에서 같은 56px 원형 (#43).
  * 홈·발견·서재: 책 기록 / 커뮤니티: 글쓰기(독서모임 탭: 모임 만들기, 릴레이 탭: 릴레이 만들기) / 그 외: 숨김
+ * 글자 대신 아이콘만 보이므로 aria-label · title 로 이름을 알려요.
  */
 export function FloatingAction({ kind, hidden }: { kind: FabKind; hidden: boolean }) {
   const start = useRecord((s) => s.start);
@@ -29,17 +30,18 @@ export function FloatingAction({ kind, hidden }: { kind: FabKind; hidden: boolea
         onClick={(e) => {
           if (!requireLogin(`${relay ? '릴레이를' : clubs ? '모임을' : '글을'} ${relay || clubs ? '만들려면' : '쓰려면'} 로그인해 주세요.`)) e.preventDefault();
         }}
-        className={cn(cls, styles.extended)}
+        className={cls}
+        aria-label={label}
+        title={label}
         tabIndex={hidden ? -1 : undefined}
         aria-hidden={hidden || undefined}
       >
         {clubs || relay ? <Plus aria-hidden /> : <PenLine aria-hidden />}
-        <span>{label}</span>
       </Link>
     );
   }
   return (
-    <button type="button" className={cls} onClick={() => start()} aria-label="책 기록하기" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
+    <button type="button" className={cls} onClick={() => start()} aria-label="책 기록하기" title="책 기록하기" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
       <Plus aria-hidden />
     </button>
   );

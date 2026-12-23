@@ -1,6 +1,6 @@
 .shell {
   width: 100%;
-  max-width: calc(720px + var(--page-gutter) * 2);
+  max-width: calc(var(--page-max-narrow) + var(--page-gutter) * 2); // 읽기·폼 폭 (#31)
   margin-inline: auto;
   padding-inline: var(--page-gutter);
 }

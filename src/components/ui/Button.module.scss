@@ -36,8 +36,9 @@
   align-items: center;
 }
 
-// ---- sizes (터치 타깃 최소 44px 확보: md 이상) ----
+// ---- sizes (보이는 높이 36 / 44 / 52, 누르는 영역은 모두 44px 이상) ----
 .sm {
+  @include hit-area;
   min-height: 36px;
   padding-inline: var(--space-4);
   font-size: var(--text-caption);
@@ -85,7 +86,7 @@
   color: var(--color-text);
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      border-color: var(--ink-400);
+      border-color: var(--color-border-hover);
       background: var(--color-surface-hover);
     }
   }
@@ -101,11 +102,11 @@
   }
 }
 .danger {
-  background: var(--clay-100);
+  background: var(--color-danger-subtle);
   color: var(--color-danger);
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background: #f3d3c7;
+      background: var(--color-danger-subtle-hover);
     }
   }
 }
@@ -135,8 +136,8 @@
     background-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out);
   svg {
-    width: 20px;
-    height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
   }
   &:disabled {
     opacity: 0.4;
@@ -148,11 +149,12 @@
   height: 44px;
 }
 .icon-sm {
+  @include hit-area;
   width: 36px;
   height: 36px;
   svg {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
 }
 .icon-ghost {
@@ -167,7 +169,7 @@
   background: var(--color-surface-sunken);
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background: var(--paper-200);
+      background: var(--color-surface-muted);
       color: var(--color-text);
     }
   }

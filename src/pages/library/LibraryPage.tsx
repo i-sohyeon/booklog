@@ -195,7 +195,7 @@ function Finished({
 
   return (
     <>
-      <div className={styles.filterRow}>
+      <div className={styles.filterRow} data-fab-avoid>
         <label className={styles.select}>
           <span className="sr-only">별점 필터</span>
           <select value={rating} onChange={(e) => onFilter({ rating: e.target.value === 'all' ? null : e.target.value })}>
@@ -217,7 +217,7 @@ function Finished({
         </ul>
       </div>
 
-      <div className={styles.viewRow}>
+      <div className={styles.viewRow} data-fab-avoid>
         <p className={styles.resultCount} aria-live="polite">
           {filtered ? `${items.length}권 찾음` : `모두 ${items.length}권`}
           {filtered && (
@@ -291,7 +291,7 @@ function CalendarView({ items }: { items: ShelfItem[] }) {
 
   return (
     <div className={styles.calendar}>
-      <div className={styles.calHead}>
+      <div className={styles.calHead} data-fab-avoid>
         <button type="button" className={styles.calNav} onClick={() => move(-1)} aria-label="이전 달">
           <ChevronLeft aria-hidden />
         </button>

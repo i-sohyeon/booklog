@@ -3,8 +3,23 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-/** .env.local 에 Supabase 값이 있을 때만 true */
-export const isSupabaseConfigured = Boolean(url && anonKey && !url.includes('your-project-ref'));
+/** 운영 주소 — 로컬 빌드로 만든 파일을 다른 곳에 올렸을 때를 대비한 2차 확인용 */
+const KNOWN_HOSTS = ['booklog-azure.vercel.app', 'localhost', '127.0.0.1'];
+
+/**
+ * 원격 DB 에 연결해도 되는 곳인지 (#19 안전장치 2차)
+ * - Vercel 운영 빌드: 통과 (Preview · Development 빌드는 vite.config.ts 에서 값 자체가 빠짐)
+ * - 그 외(로컬 빌드): 알려진 주소에서만 — 낯선 주소면 샘플 데이터 모드
+ */
+function remoteDbAllowed(): boolean {
+  if (__BOOKLOG_DEPLOY_ENV__ === 'production') return true;
+  if (__BOOKLOG_DEPLOY_ENV__ !== 'local' || typeof window === 'undefined') return false;
+  const extra = (import.meta.env.VITE_SUPABASE_ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean);
+  return [...KNOWN_HOSTS, ...extra].includes(window.location.hostname);
+}
+
+/** Supabase 값이 있고, 연결해도 되는 환경일 때만 true */
+export const isSupabaseConfigured = Boolean(url && anonKey && !url.includes('your-project-ref')) && remoteDbAllowed();
 
 type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

@@ -22,8 +22,8 @@
   }
 }
 .empty {
-  color: var(--paper-300);
-  fill: var(--paper-300);
+  color: var(--color-star-empty);
+  fill: var(--color-star-empty);
 }
 .full {
   position: absolute;
@@ -38,9 +38,11 @@
 .md { --star: 18px; }
 .lg { --star: 30px; .stars { gap: 4px; } }
 
+// 반 별(0.5점) 단위 10칸: 칸 너비는 별 크기에 묶여 있어 세로만 44px 로 넓혀요 (#41).
+// 가로는 예외 — 같은 값을 좌우 화살표 키로도 고를 수 있어요.
 .hits {
   position: absolute;
-  inset: 0;
+  inset: min(0px, calc((var(--star) - var(--touch-min)) / 2)) 0;
   display: grid;
   grid-template-columns: repeat(10, 1fr);
 }
@@ -48,6 +50,6 @@
   cursor: pointer;
   &:has(input:focus-visible) {
     @include focus-ring;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 }

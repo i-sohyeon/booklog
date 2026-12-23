@@ -99,16 +99,16 @@ function TodayPick() {
         </h2>
         <p className={styles.pickAuthor}>{byline(book)}</p>
         <p className={styles.pickLine}>{pick.line}</p>
-        <RatingValue value={summary.average} count={summary.count} size="md" />
       </div>
       <div className={styles.pickActions}>
+        <RatingValue value={summary.average} count={summary.count} size="md" />
         {entry ? (
           <span className={styles.inShelf}>
             <Check aria-hidden /> {entry.status === 'done' ? '다 읽은 책' : entry.status === 'reading' ? '읽는 중' : '읽고 싶은 책에 담겼어요'}
           </span>
         ) : (
           <Button
-            size="sm"
+            size="md"
             variant="secondary"
             leadingIcon={<BookMarked aria-hidden />}
             onClick={() => {
