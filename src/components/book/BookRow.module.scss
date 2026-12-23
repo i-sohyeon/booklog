@@ -35,20 +35,20 @@
 .new {
   display: inline-flex;
   align-items: center;
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: var(--font-bold);
   svg {
-    width: 10px;
-    height: 10px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
 }
-.up { color: var(--clay-600); }
-.down { color: #3d6fa3; }
+.up { color: var(--color-trend-up); }
+.down { color: var(--color-trend-down); }
 .new { color: var(--color-text-brand); }
 .same {
   width: 10px;
   height: 10px;
-  color: var(--ink-400);
+  color: var(--color-text-disabled);
 }
 .text {
   flex: 1;

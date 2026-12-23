@@ -28,9 +28,9 @@
   box-shadow: var(--shadow-lg);
   animation: in var(--duration-slow) var(--ease-out);
   svg {
-    width: 16px;
-    height: 16px;
-    color: var(--ochre-400);
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--color-accent);
   }
 }
 @keyframes in {

@@ -9,7 +9,7 @@
   margin: auto auto 0;
 
   &::backdrop {
-    background: rgb(24 24 27 / 0.42);
+    background: var(--color-scrim);
     backdrop-filter: blur(2px);
     animation: fade var(--duration-base) var(--ease-out);
   }
@@ -46,8 +46,8 @@
   width: 36px;
   height: 4px;
   margin-top: var(--space-2);
-  border-radius: 2px;
-  background: var(--paper-300);
+  border-radius: var(--radius-full);
+  background: var(--color-control);
   @include up('md') {
     display: none;
   }

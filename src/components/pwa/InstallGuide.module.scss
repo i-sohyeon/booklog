@@ -4,8 +4,8 @@
   gap: var(--space-2);
   margin-bottom: var(--space-2);
   svg {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     color: var(--color-text-tertiary);
   }
   h2 {
@@ -27,8 +27,8 @@
   font-weight: var(--font-bold);
   color: var(--color-text-brand);
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
 }
 
@@ -106,8 +106,8 @@
     gap: var(--space-2);
   }
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     color: var(--color-text-brand);
   }
 }
@@ -128,7 +128,7 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .bannerText {
   flex: 1;

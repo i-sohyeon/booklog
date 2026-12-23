@@ -50,8 +50,8 @@
   background: var(--color-primary-subtle);
   color: var(--color-text-brand);
   svg {
-    width: 26px;
-    height: 26px;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
   }
 }
 .title {

@@ -36,17 +36,17 @@
 }
 .bar {
   width: 100%;
-  border-radius: 3px 3px 0 0;
-  background: var(--plum-300);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--color-chart);
 }
 .col:nth-last-child(-n + 2) .bar {
-  background: var(--plum-600);
+  background: var(--color-chart-strong);
 }
 .label {
   position: absolute;
   left: 50%;
   bottom: -16px;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: var(--text-micro);
   color: var(--color-text-tertiary);
 }
