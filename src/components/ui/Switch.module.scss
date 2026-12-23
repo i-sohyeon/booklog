@@ -37,7 +37,7 @@
   width: 44px;
   height: 26px;
   border-radius: var(--radius-full);
-  background: var(--paper-300);
+  background: var(--color-control);
   transition: background-color var(--duration-fast) var(--ease-out);
   [aria-checked='true'] > & {
     background: var(--color-primary);
@@ -50,7 +50,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-knob);
   box-shadow: var(--shadow-xs);
   transition: transform var(--duration-base) var(--ease-out);
   [aria-checked='true'] & {

@@ -17,7 +17,7 @@
 .text {
   margin: 0;
   padding-left: var(--space-4);
-  border-left: 3px solid var(--plum-300);
+  border-left: 3px solid var(--color-border-brand);
   font-size: var(--text-title-3);
   line-height: 1.7;
   color: var(--color-text);
@@ -73,8 +73,8 @@
   border-radius: 50%;
   color: var(--color-text-tertiary);
   svg {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-md);
+    height: var(--icon-md);
   }
   &:hover {
     background: var(--color-surface-sunken);

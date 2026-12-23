@@ -11,14 +11,11 @@
   }
 }
 .section {
-  margin-top: var(--space-8);
-  & + & {
-    margin-top: var(--space-12);
-  }
+  margin-top: var(--section-gap); // 24 / 32 (#42)
 }
 .chart {
   margin-top: var(--space-4);
-  max-width: 720px;
+  max-width: var(--page-max-narrow);
 }
 .lists {
   display: grid;

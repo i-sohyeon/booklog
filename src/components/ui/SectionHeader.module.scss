@@ -20,6 +20,7 @@
   color: var(--color-text-tertiary);
 }
 .more {
+  @include hit-area;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
@@ -28,8 +29,8 @@
   font-weight: var(--font-bold);
   color: var(--color-text-secondary);
   svg {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
   }
   &:hover {
     color: var(--color-text);

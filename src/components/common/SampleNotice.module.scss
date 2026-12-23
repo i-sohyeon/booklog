@@ -9,8 +9,8 @@
   color: var(--color-text-secondary);
   svg {
     flex-shrink: 0;
-    width: 14px;
-    height: 14px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     margin-top: 1px;
   }
 }

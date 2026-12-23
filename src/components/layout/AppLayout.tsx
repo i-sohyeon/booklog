@@ -55,21 +55,29 @@ export function AppLayout() {
           <Logo />
           <div className={styles.headerActions}>
             <SampleDataBadge />
-            <NavLink to={paths.discover} aria-label="책 검색" className={styles.headerIcon}>
-              <Search aria-hidden />
-            </NavLink>
+            {/* 발견 화면은 본문 맨 위에 검색창이 있어 헤더 검색 아이콘을 숨겨요 (#47 중복 진입 정리) */}
+            {pathname !== paths.discover && (
+              <NavLink to={paths.discover} aria-label="책 검색" className={styles.headerIcon}>
+                <Search aria-hidden />
+              </NavLink>
+            )}
           </div>
         </header>
       )}
 
-      <main id="main" className={cn(styles.main, hideBottomNav && styles.noNav)} tabIndex={-1}>
+      <main id="main" className={cn(styles.main, hideBottomNav ? styles.noNav : fabFor(pathname) !== 'none' && styles.withFab)} tabIndex={-1}>
         <Outlet />
       </main>
 
       {!hideBottomNav && (
         <>
           <BottomNav />
-          <FloatingAction kind={fabFor(pathname)} hidden={fabHidden} />
+          {/* 플로팅 버튼도 랜드마크 안에 두어 스크린 리더 탐색에서 빠지지 않게 (#43) */}
+          {fabFor(pathname) !== 'none' && (
+            <aside aria-label="빠른 작업">
+              <FloatingAction kind={fabFor(pathname)} hidden={fabHidden} />
+            </aside>
+          )}
         </>
       )}
       <RecordSheet />

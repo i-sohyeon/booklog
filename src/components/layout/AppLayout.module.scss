@@ -8,9 +8,12 @@
 
 .skip {
   position: fixed;
-  top: var(--space-2);
+  top: calc(var(--safe-top) + var(--space-2));
   left: var(--space-2);
   z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-surface-inverse);
@@ -29,8 +32,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: calc(var(--header-height) + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top) var(--page-gutter) 0;
+  height: calc(var(--header-height) + var(--safe-top));
+  padding: var(--safe-top) max(var(--page-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--page-gutter), env(safe-area-inset-left, 0px));
   // 불투명 배경: 스크롤할 때 본문 글자(인사말 위 날짜 등)가 헤더 아래로 비쳐 가려진 것처럼 보이지 않게 (#40)
   background: var(--color-bg);
   @include up('lg') {
@@ -51,21 +54,29 @@
   border-radius: 50%;
   color: var(--color-text);
   svg {
-    width: 22px;
-    height: 22px;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
   }
 }
 
 // ---------- Main ----------
+// 아래 여백 = 하단 내비 + 안전 영역 + 40px.
+// 플로팅 버튼이 있는 화면은 버튼(56px) + 위아래 16px 만큼 더 비워 마지막 콘텐츠를 가리지 않게 (#43)
 .main {
   min-width: 0;
-  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-10));
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + var(--space-10));
   outline: none;
+  &.withFab {
+    padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + var(--fab-size) + var(--space-4) * 2);
+  }
   @include up('lg') {
-    padding-bottom: var(--space-20);
+    &,
+    &.withFab {
+      padding-bottom: var(--space-20);
+    }
   }
   &.noNav {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-bottom);
   }
 }
 
@@ -104,8 +115,8 @@
   color: var(--color-text-secondary);
   transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   svg {
-    width: 20px;
-    height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     stroke-width: 1.75;
   }
   &:hover {
@@ -113,7 +124,7 @@
     color: var(--color-text);
   }
   &.active {
-    background: var(--paper-200);
+    background: var(--color-surface-muted);
     color: var(--color-text);
     font-weight: var(--font-bold);
   }
@@ -161,8 +172,8 @@
   z-index: var(--z-nav);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--bottom-nav-height) + var(--safe-bottom));
+  padding: 0 env(safe-area-inset-right, 0px) var(--safe-bottom) env(safe-area-inset-left, 0px);
   border-top: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   backdrop-filter: saturate(1.4) blur(16px);
@@ -176,14 +187,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  font-size: 11px;
+  gap: 2px;
+  font-size: var(--text-micro); // 최소 12px (#44)
+  line-height: 1.2;
   font-weight: var(--font-medium);
   color: var(--color-text-tertiary);
   transition: color var(--duration-fast) var(--ease-out);
   svg {
-    width: 22px;
-    height: 22px;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
     stroke-width: 1.75;
   }
   &.active {

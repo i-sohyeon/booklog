@@ -67,3 +67,33 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+// 보이는 크기는 그대로 두고 누르는 영역만 44px 이상으로 넓혀요 (#41).
+// 투명한 가상 요소가 요소 가운데를 기준으로 가로·세로 최소 44px 을 차지합니다.
+// - 이미 44px 이상이면 요소 크기 그대로라 영향 없음
+// - 조상에 overflow 가 있으면 잘리니, 가로 스크롤 목록은 위아래 여백을 함께 둡니다 (Tabs 참고)
+// - 이웃 버튼과 겹치지 않으려면 사이 간격이 (44 - 보이는 크기) 이상이어야 해요
+@mixin hit-area($pseudo: before) {
+  position: relative;
+  &::#{$pseudo} {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-min));
+    height: max(100%, var(--touch-min));
+    transform: translate(-50%, -50%);
+  }
+}
+
+// 긴 제목·저자·영문·URL 처리 규칙 (#51 공통 규칙)
+// - 한국어는 단어 단위 줄바꿈(keep-all), 끊을 곳이 없는 긴 영문·URL 은 아무 곳에서나 줄바꿈
+// - 카드 제목은 최대 2줄, 저자·메타는 1줄 말줄임, 상세 화면 제목은 줄 수 제한 없이 균형 있게
+@mixin text-wrap {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@mixin title-clamp($lines: 2) {
+  @include text-wrap;
+  @include line-clamp($lines);
+}

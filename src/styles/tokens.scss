@@ -24,6 +24,7 @@
   --paper-100: #f0f0f2;
   --paper-200: #e4e4e7;
   --paper-300: #d4d4d8;
+  --ink-300: #8a8a94; /* 입력 테두리: 흰 바탕 3.42:1 (WCAG 1.4.11, #39) */
   --ink-400: #a1a1aa;
   --ink-500: #696970; /* 보조 텍스트: paper-50 대비 5.1:1 */
   --ink-600: #52525b;
@@ -34,10 +35,13 @@
   --ochre-100: #faefd9;
   --ochre-400: #e3a94b;
   --ochre-600: #a8701c;
+  --ochre-700: #8a5300; /* ochre-100 위 작은 글자 5.55:1 (#39) */
   --sage-100: #e3efe5;
   --sage-600: #3f7350;
   --clay-100: #f8e4dc;
+  --clay-200: #f3d3c7; /* danger 버튼 hover (기존 Button 하드코딩 값) */
   --clay-600: #b2462a;
+  --sea-600: #3d6fa3; /* 순위 하락 등 '내려감' 표시 (기존 BookRow 하드코딩 값) */
 
   /* ---- Semantic: Surface ---- */
   --color-bg: var(--paper-50);
@@ -45,8 +49,35 @@
   --color-surface-sunken: var(--paper-100);
   --color-surface-hover: #fafafa;
   --color-surface-inverse: var(--ink-900);
+  --color-surface-muted: var(--paper-200); /* 칩·배지 같은 옅은 회색 면 */
+  --color-surface-muted-hover: var(--paper-300);
+  --color-surface-glass: rgb(247 247 248 / 0.6); /* 스포일러 가림막 */
   --color-border: var(--paper-200);
   --color-border-strong: var(--paper-300);
+  --color-border-hover: var(--ink-400);
+  --color-border-input: var(--ink-300); /* 입력창 · 선택 상자 경계 (장식용 카드 테두리와 분리, #39) */
+  --color-border-brand: var(--plum-300); /* 인용 세로선 · 선택 테두리 */
+  --color-border-brand-strong: var(--plum-400);
+  --color-surface-brand: var(--plum-900); /* 서재 결산 · 로그인 왼쪽 같은 진한 보라 면 */
+  --color-on-brand: var(--paper-50);
+  --color-on-brand-subtle: var(--plum-200);
+  --color-focus-halo: var(--plum-100); /* 입력 포커스 바깥 4px */
+  --color-control: var(--paper-300); /* 꺼진 스위치 · 시트 손잡이 */
+  --color-skeleton: var(--paper-200);
+  --color-star-empty: var(--paper-300);
+  --color-chart: var(--plum-300);
+  --color-chart-strong: var(--plum-600);
+  --color-scrim: rgb(24 24 27 / 0.42); /* 시트·다이얼로그 뒤 */
+  --color-overlay: rgb(24 24 27 / 0.72); /* 영상 위 배지 */
+  --color-on-overlay: #ffffff;
+  --color-media-bg: #000000; /* 영상 재생 영역 */
+  --color-shimmer: rgb(255 255 255 / 0.55); /* 스켈레톤 반짝임 */
+  --color-knob: #ffffff;
+  --color-divider-on-brand: rgb(255 255 255 / 0.16); /* 진한 보라 면 위 구분선 */
+  /* 로그인 화면 책등 그림 (장식) */
+  --art-sage: #6f9a7a;
+  --art-clay: #c46a4c;
+  --art-navy: #42557f; /* 스위치 손잡이: 테마와 관계없이 밝게 */
 
   /* ---- Semantic: Text ---- */
   --color-text: var(--ink-900);
@@ -67,12 +98,42 @@
   --color-accent-strong: var(--ochre-600);
   --color-success: var(--sage-600);
   --color-danger: var(--clay-600);
+  --color-danger-subtle: var(--clay-100);
+  --color-danger-subtle-hover: var(--clay-200);
+  --color-trend-up: var(--clay-600);
+  --color-trend-down: var(--sea-600);
   --color-focus: var(--plum-500);
+  --color-selection: var(--plum-200);
+  --color-notice-bg: var(--ochre-100);
+  --color-on-notice: #5e3d0b; /* ochre-100 위 7:1 이상 */
+
+  /* ---- Semantic: 톤 (아바타 이니셜, 표지 배경 옅은 색) ---- */
+  --tone-plum-bg: var(--plum-100);
+  --tone-plum-fg: var(--plum-800);
+  --tone-ochre-bg: var(--ochre-100);
+  --tone-ochre-fg: #6b4510;
+  --tone-sage-bg: var(--sage-100);
+  --tone-sage-fg: #2d5a3c;
+  --tone-clay-bg: var(--clay-100);
+  --tone-clay-fg: #8a3520;
+  --tone-sea-bg: #ddecee;
+  --tone-sea-fg: #2c5d64;
+  --tone-ink-bg: var(--paper-200);
+  --tone-ink-fg: var(--ink-700);
+  /* 표지 색과 어울리는 옅은 배경 (홈 추천·도서 상세 상단) */
+  --tint-plum: var(--plum-50);
+  --tint-forest: #e6eee8;
+  --tint-navy: #e5e8f0;
+  --tint-clay: #f5e6df;
+  --tint-mustard: #ecebf3;
+  --tint-charcoal: #ebebee;
+  --tint-rose: #f6e7e4;
+  --tint-sea: #e2eef0;
 
   /* ---- Reading status ---- */
   --status-reading: var(--plum-600);
   --status-reading-bg: var(--plum-50);
-  --status-want: var(--ochre-600);
+  --status-want: var(--ochre-700);
   --status-want-bg: var(--ochre-100);
   --status-done: var(--sage-600);
   --status-done-bg: var(--sage-100);
@@ -93,7 +154,13 @@
   --space-16: 64px;
   --space-20: 80px;
   --page-gutter: 24px; /* 모바일 좌우 여백 */
+  /* PC 콘텐츠 최대 폭 — 화면 목적별 2단계 (#31)
+     wide: 표지 격자·여러 열 대시보드 (홈 · 발견 · 서재)
+     narrow: 읽기 · 글쓰기 · 폼 · 한 줄 목록 (커뮤니티 · 도서 상세 · 기록 · 마이 · 설정 …) */
   --page-max: 1120px;
+  --page-max-narrow: 760px;
+  /* 섹션 사이 간격 (#42): 모바일 24px, 태블릿 이상 32px */
+  --section-gap: var(--space-6);
 
   /* ---- Radius ---- */
   --radius-xs: 4px;
@@ -110,6 +177,7 @@
   --shadow-md: 0 4px 16px rgb(24 24 27 / 0.06);
   --shadow-lg: 0 16px 48px rgb(24 24 27 / 0.12);
   --shadow-cover: 0 1px 2px rgb(24 24 27 / 0.08), 0 4px 10px -2px rgb(24 24 27 / 0.16);
+  --shadow-fab: 0 6px 20px rgb(91 37 144 / 0.32);
 
   /* ---- Typography ---- */
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -141,9 +209,21 @@
   --duration-base: 200ms;
   --duration-slow: 360ms;
 
+  /* ---- Icon (#47): 16 = 글자 옆 · 작은 버튼, 20 = 기본 · 목록 · 메뉴, 24 = 내비 · 플로팅 버튼 · 단독 강조 ---- */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
+  /* ---- Touch (#41): 보이는 크기와 관계없이 누르는 영역은 44px 이상 ---- */
+  --touch-min: 44px;
+
   /* ---- Layout ---- */
   --header-height: 56px;
   --bottom-nav-height: 64px;
+  --fab-size: 56px;
+  /* 하단 내비 · 플로팅 버튼에 가리지 않도록 본문 아래에 두는 여백 */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
   --sidebar-width: 248px;
   --z-header: 20;
   --z-nav: 30;
@@ -153,6 +233,7 @@
 @media (min-width: 768px) {
   :root {
     --page-gutter: 40px;
+    --section-gap: var(--space-8);
   }
 }
 
