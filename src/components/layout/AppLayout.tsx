@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import { LogIn, Plus, Search } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { fabFor, isNavActive, mainNav } from '@/routes/navigation';
 import { useHideOnScroll } from '@/hooks/useScrollDirection';
+import { useFabAvoid } from '@/hooks/useFabAvoid';
 import { paths } from '@/routes/paths';
 import { useProfile } from '@/hooks/useProfile';
 import { Avatar, Button, ToastViewport } from '@/components/ui';
@@ -27,8 +28,12 @@ export function AppLayout() {
   const handles = matches.map((m) => m.handle as RouteHandle | undefined);
   const hideMobileHeader = handles.some((h) => h?.hideMobileHeader);
   const hideBottomNav = handles.some((h) => h?.hideBottomNav);
-  const { pathname } = useLocation();
-  const fabHidden = useHideOnScroll(pathname);
+  const { pathname, search } = useLocation();
+  const fabZone = useRef<HTMLElement>(null);
+  // 아래로 스크롤 중이거나, 필터 · 탭 줄이 버튼 자리를 지날 때 숨김 (QA: 서재 필터 가림)
+  const scrolledDown = useHideOnScroll(pathname);
+  const overControls = useFabAvoid(fabZone, pathname + search);
+  const fabHidden = scrolledDown || overControls;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -74,7 +79,7 @@ export function AppLayout() {
           <BottomNav />
           {/* 플로팅 버튼도 랜드마크 안에 두어 스크린 리더 탐색에서 빠지지 않게 (#43) */}
           {fabFor(pathname) !== 'none' && (
-            <aside aria-label="빠른 작업">
+            <aside aria-label="빠른 작업" ref={fabZone}>
               <FloatingAction kind={fabFor(pathname)} hidden={fabHidden} />
             </aside>
           )}
