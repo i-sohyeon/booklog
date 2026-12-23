@@ -31,8 +31,8 @@
   justify-content: space-between;
   height: calc(var(--header-height) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) var(--page-gutter) 0;
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px);
+  // 불투명 배경: 스크롤할 때 본문 글자(인사말 위 날짜 등)가 헤더 아래로 비쳐 가려진 것처럼 보이지 않게 (#40)
+  background: var(--color-bg);
   @include up('lg') {
     display: none;
   }

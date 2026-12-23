@@ -15,23 +15,25 @@
   letter-spacing: var(--tracking-tight);
 }
 
-// ---- 오늘의 추천: 큰 표지가 주인공 ----
+// ---- 오늘의 추천: 표지가 주인공이되, 아래 홈 콘텐츠가 첫 화면에 보이도록 촘촘하게 (#40) ----
+// 고정 높이 없음: 내용 길이만큼만 커져요
 .pick {
   --tint: var(--plum-50);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: var(--space-5);
-  padding: var(--space-6) var(--space-6) var(--space-8);
+  gap: var(--space-2);
+  padding: var(--space-5);
   border-radius: var(--radius-xl);
   background: var(--tint);
   text-align: center;
   @include up('md') {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 160px minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     justify-items: start;
-    column-gap: var(--space-10);
-    padding: var(--space-10);
+    column-gap: var(--space-8);
+    row-gap: var(--space-3);
+    padding: var(--space-8);
     text-align: left;
   }
   &[data-tone='forest'] { --tint: #e6eee8; }
@@ -43,17 +45,22 @@
   &[data-tone='sea'] { --tint: #e2eef0; }
 }
 .eyebrow {
+  max-width: 100%;
   font-size: var(--text-caption);
   font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
   color: var(--color-text-brand);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   @include up('md') {
     grid-column: 2;
     grid-row: 1;
     align-self: end;
   }
 }
+// 모바일 표지 120~140px (화면 폭에 따라), 비율은 BookCover 의 2:3 그대로
 .pickCover {
-  width: min(176px, 48vw);
+  width: clamp(120px, 32vw, 140px);
   transition: transform var(--duration-base) var(--ease-out);
   > div {
     box-shadow: var(--shadow-lg);
@@ -64,6 +71,7 @@
   @include up('md') {
     grid-column: 1;
     grid-row: 1 / span 3;
+    align-self: center;
     width: 100%;
   }
 }
@@ -73,15 +81,23 @@
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
+  max-width: 100%;
   @include up('md') {
     grid-column: 2;
     align-items: flex-start;
   }
 }
 .pickTitle {
-  font-size: var(--text-title-1);
+  max-width: 100%;
+  font-size: var(--text-title-2);
   line-height: var(--leading-tight);
+  @include up('md') {
+    font-size: var(--text-title-1);
+  }
   letter-spacing: var(--tracking-tight);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   a:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -93,15 +109,26 @@
   color: var(--color-text-tertiary);
 }
 .pickLine {
-  margin-block: var(--space-2) var(--space-3);
+  margin-top: var(--space-1);
   max-width: 32ch;
   font-size: var(--text-body);
   line-height: var(--leading-snug);
   color: var(--color-text-secondary);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
+// 평점 + 담기 버튼을 한 줄에 (좁으면 자연스럽게 두 줄)
 .pickActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
   @include up('md') {
     grid-column: 2;
+    justify-content: flex-start;
   }
 }
 .inShelf {
