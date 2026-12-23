@@ -4,6 +4,7 @@
  * 카카오는 장르(분류)와 베스트셀러 순위를 주지 않습니다 → 장르는 '기타'(화면에서 숨김, 기록할 때 직접 선택).
  */
 import type { Book, CoverTone } from '../src/types/book';
+import { serverKey } from './_env.js';
 
 const ENDPOINT = 'https://dapi.kakao.com/v3/search/book';
 
@@ -65,7 +66,7 @@ export function toBook(d: KakaoDoc): Book {
 }
 
 async function call(params: Record<string, string | number>): Promise<KakaoResponse> {
-  const key = process.env.KAKAO_REST_KEY;
+  const key = serverKey('KAKAO_REST_KEY');
   if (!key) throw new NotConfiguredError('KAKAO_REST_KEY is not set');
   const qs = new URLSearchParams(Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])));
   const res = await fetch(`${ENDPOINT}?${qs}`, { headers: { Authorization: `KakaoAK ${key}` } });

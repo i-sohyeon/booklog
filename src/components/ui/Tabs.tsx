@@ -41,7 +41,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, controls
   };
 
   return (
-    <div role="tablist" aria-label={label} className={cn(styles.list, styles[variant], bleed && styles.bleed, className)} onKeyDown={onKeyDown}>
+    <div role="tablist" aria-label={label} className={cn(styles.list, styles[variant], bleed && styles.bleed, className)} onKeyDown={onKeyDown} data-fab-avoid>
       {items.map((item, i) => {
         const selected = item.value === value;
         return (

@@ -2,8 +2,11 @@
  * GET /api/videos?q=검색어 — 유튜브 영상 검색 프록시 (Vercel 서버 함수)
  * - 키: 서버 환경변수 YOUTUBE_API_KEY (Google Cloud › YouTube Data API v3)
  * - 무료 할당량이 하루 1만 단위, 검색 1번에 100단위라 결과를 하루 동안 캐시해 아껴 씁니다.
+ * - Preview · Development 배포에서는 키를 쓰지 않아요 (api/_env.ts).
  * - 키가 없으면 503 { error: 'not_configured' } — 앱은 '유튜브에서 찾아보기' 링크로 대신합니다.
  */
+import { serverKey } from './_env.js';
+
 interface YtItem {
   id: { videoId?: string };
   snippet: {
@@ -43,7 +46,7 @@ export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const q = url.searchParams.get('q')?.trim();
   if (!q || q.length > 100) return json({ error: 'bad_request' }, 400);
-  const key = process.env.YOUTUBE_API_KEY;
+  const key = serverKey('YOUTUBE_API_KEY');
   if (!key) return json({ error: 'not_configured' }, 503);
 
   const params = new URLSearchParams({

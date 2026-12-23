@@ -7,8 +7,9 @@
     padding-top: var(--space-10);
   }
 }
+// 폭 2단계 (#31): 기본 = wide(1120, 표지 격자·대시보드) / narrow = 읽기·글쓰기·폼·한 줄 목록(760)
 .narrow {
-  max-width: calc(760px + var(--page-gutter) * 2);
+  max-width: calc(var(--page-max-narrow) + var(--page-gutter) * 2);
 }
 .header {
   padding-block: var(--space-4) var(--space-6);

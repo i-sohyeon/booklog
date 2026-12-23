@@ -127,78 +127,81 @@ function BookDetail({ book }: { book: Book }) {
       </section>
 
       <div className={styles.body}>
-        <header className={styles.head}>
-          {knownGenre(book.genre) && <Badge tone="outline">{book.genre}</Badge>}
-          <h1 className={styles.title}>{book.title}</h1>
-          <p className={styles.byline}>
-            {book.authors.join(', ')}
-            {book.translators && ` · ${book.translators.join(', ')} 옮김`}
-          </p>
-          <p className={styles.pub}>
-            {book.publisher} · {book.publishedAt.slice(0, 4)}
-          </p>
-        </header>
+        {/* 머리말 · 내 상태 · 내 기록 · 리스트 담기는 한 묶음 — 간격은 .intro 안의 양수 간격으로만 (QA: 겹침 수정) */}
+        <div className={styles.intro}>
+          <header className={styles.head}>
+            {knownGenre(book.genre) && <Badge tone="outline">{book.genre}</Badge>}
+            <h1 className={styles.title}>{book.title}</h1>
+            <p className={styles.byline}>
+              {book.authors.join(', ')}
+              {book.translators && ` · ${book.translators.join(', ')} 옮김`}
+            </p>
+            <p className={styles.pub}>
+              {book.publisher} · {book.publishedAt.slice(0, 4)}
+            </p>
+          </header>
 
-        {/* ---- 내 상태: 읽고 싶어요 / 읽는 중 / 다 읽었어요 ---- */}
-        <div className={styles.statusRow} role="group" aria-label="내 독서 상태">
-          {STATUS_BUTTONS.map(({ status, icon: Icon }) => {
-            const active = entry?.status === status;
-            return (
-              <button key={status} type="button" className={styles.statusBtn} aria-pressed={active} onClick={() => chooseStatus(status)}>
-                <Icon aria-hidden />
-                {READING_STATUS_LABEL[status]}
+          {/* ---- 내 상태: 읽고 싶어요 / 읽는 중 / 다 읽었어요 ---- */}
+          <div className={styles.statusRow} role="group" aria-label="내 독서 상태">
+            {STATUS_BUTTONS.map(({ status, icon: Icon }) => {
+              const active = entry?.status === status;
+              return (
+                <button key={status} type="button" className={styles.statusBtn} aria-pressed={active} onClick={() => chooseStatus(status)}>
+                  <Icon aria-hidden />
+                  {READING_STATUS_LABEL[status]}
+                </button>
+              );
+            })}
+          </div>
+
+          {entry?.status === 'done' && (
+            <Card
+              as="section"
+              aria-label="내 기록"
+              className={styles.mine}
+              header={
+                <span className={styles.mineLabel}>
+                  {entry.finishedAt ? `${formatDate(entry.finishedAt)} 완독` : '완독'}
+                  {entry.readCount && entry.readCount > 1 && <span className={styles.reread}>{entry.readCount}회독</span>}
+                </span>
+              }
+              headerAside={<StarRating value={entry.rating} size="md" />}
+              footer={
+                <ButtonLink to={paths.recordEdit(book.id)} size="sm" variant="outline" leadingIcon={<PenLine aria-hidden />}>
+                  기록 자세히 쓰기
+                </ButtonLink>
+              }
+              footerAside={
+                <IconButton label="기록 삭제" size="sm" onClick={() => setConfirmRemove(true)}>
+                  <Trash2 />
+                </IconButton>
+              }
+            >
+              {entry.oneLiner ? <p className={styles.mineLine}>{entry.oneLiner}</p> : <p className={styles.muted}>한 줄 평을 남기지 않았어요.</p>}
+              {entry.review && <p className={styles.mineReview}>{entry.review}</p>}
+              {Boolean(entry.quotes?.length || entry.tags?.length) && (
+                <p className={styles.mineMeta}>
+                  {entry.quotes?.length ? `기억하고 싶은 문장 ${entry.quotes.length}개` : null}
+                  {entry.quotes?.length && entry.tags?.length ? ' · ' : null}
+                  {entry.tags?.map((t) => `#${t}`).join(' ')}
+                </p>
+              )}
+              <button type="button" className={styles.privacy} onClick={() => setVisOpen(true)} aria-haspopup="dialog">
+                {publicFields(entry).length ? <Globe aria-hidden /> : <Lock aria-hidden />}
+                <span>{visibilityLabel(entry)}</span>
+                <span className={styles.privacyAction}>
+                  공개 설정
+                  <ChevronRight aria-hidden />
+                </span>
               </button>
-            );
-          })}
+              <VisibilitySheet entry={entry} open={visOpen} onClose={() => setVisOpen(false)} />
+            </Card>
+          )}
+
+          <button type="button" className={styles.textBtn} onClick={() => requireLogin('리스트에 담으려면 로그인해 주세요.') && setListOpen(true)}>
+            <ListPlus aria-hidden /> 내 리스트에 담기
+          </button>
         </div>
-
-        {entry?.status === 'done' && (
-          <Card
-            as="section"
-            aria-label="내 기록"
-            className={styles.mine}
-            header={
-              <span className={styles.mineLabel}>
-                {entry.finishedAt ? `${formatDate(entry.finishedAt)} 완독` : '완독'}
-                {entry.readCount && entry.readCount > 1 && <span className={styles.reread}>{entry.readCount}회독</span>}
-              </span>
-            }
-            headerAside={<StarRating value={entry.rating} size="md" />}
-            footer={
-              <ButtonLink to={paths.recordEdit(book.id)} size="sm" variant="outline" leadingIcon={<PenLine aria-hidden />}>
-                기록 자세히 쓰기
-              </ButtonLink>
-            }
-            footerAside={
-              <IconButton label="기록 삭제" size="sm" onClick={() => setConfirmRemove(true)}>
-                <Trash2 />
-              </IconButton>
-            }
-          >
-            {entry.oneLiner ? <p className={styles.mineLine}>{entry.oneLiner}</p> : <p className={styles.muted}>한 줄 평을 남기지 않았어요.</p>}
-            {entry.review && <p className={styles.mineReview}>{entry.review}</p>}
-            {Boolean(entry.quotes?.length || entry.tags?.length) && (
-              <p className={styles.mineMeta}>
-                {entry.quotes?.length ? `기억하고 싶은 문장 ${entry.quotes.length}개` : null}
-                {entry.quotes?.length && entry.tags?.length ? ' · ' : null}
-                {entry.tags?.map((t) => `#${t}`).join(' ')}
-              </p>
-            )}
-            <button type="button" className={styles.privacy} onClick={() => setVisOpen(true)} aria-haspopup="dialog">
-              {publicFields(entry).length ? <Globe aria-hidden /> : <Lock aria-hidden />}
-              <span>{visibilityLabel(entry)}</span>
-              <span className={styles.privacyAction}>
-                공개 설정
-                <ChevronRight aria-hidden />
-              </span>
-            </button>
-            <VisibilitySheet entry={entry} open={visOpen} onClose={() => setVisOpen(false)} />
-          </Card>
-        )}
-
-        <button type="button" className={styles.textBtn} onClick={() => requireLogin('리스트에 담으려면 로그인해 주세요.') && setListOpen(true)}>
-          <ListPlus aria-hidden /> 내 리스트에 담기
-        </button>
 
         <section className={styles.section} aria-labelledby="about">
           <h2 id="about" className={styles.h2}>

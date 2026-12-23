@@ -21,8 +21,8 @@
   background: var(--color-surface-sunken);
   color: var(--color-text-tertiary);
   svg {
-    width: 24px;
-    height: 24px;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
   }
 }
 .title {

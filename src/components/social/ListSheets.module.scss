@@ -30,8 +30,8 @@
     color: var(--color-text-tertiary);
   }
   svg {
-    width: 20px;
-    height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     color: var(--color-primary);
   }
 }
