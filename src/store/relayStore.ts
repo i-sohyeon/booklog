@@ -13,6 +13,7 @@ import { ensureBooks } from './cloudStore';
 export type RelayStatus = 'waiting' | 'active' | 'done';
 /** 토론 방식: 감상형(소설·에세이) / 공부형(경제·인문·과학 — 바통마다 질문 카드) */
 export type RelayMode = 'talk' | 'study';
+export type RelaySkipReason = 'timeout' | 'member' | 'host';
 
 /** 함께 만드는 용어장 (008_relay_study.sql) */
 export interface RelayTerm {
@@ -34,8 +35,12 @@ export interface RelayPost {
   turn: number;
   /** 몇 바퀴째 바통인지 (005 이전 기록은 없을 수 있음) */
   lap?: number;
-  /** 방장이 넘긴 차례 (글 없음) */
+  /** 넘어간 차례 (글 없음) */
   skipped: boolean;
+  /** 넘긴 이유 (013 이후): 시간 초과 자동 · 멤버가 넘김 · 방장이 넘김. 없으면 예전 기록(방장) */
+  skipReason?: RelaySkipReason;
+  /** 넘긴 사람 (자동이면 없음) */
+  skippedBy?: string;
   body: string;
   question?: string;
   createdAt: string;
@@ -58,6 +63,8 @@ export interface Relay {
   /** 지금 몇 바퀴째 */
   lap?: number;
   turnStartedAt?: string;
+  /** 이 시각 전에는 시간 초과로 넘기지 않음 (013 적용 때 진행 중이던 릴레이의 24시간 유예) */
+  graceUntil?: string;
   createdAt: string;
   startedAt?: string;
   finishedAt?: string;
@@ -84,6 +91,7 @@ type RelayRow = {
   current_seat?: number;
   lap?: number;
   turn_started_at: string | null;
+  timeout_grace_until?: string | null;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
@@ -104,6 +112,7 @@ const fromRow = (r: RelayRow): Relay => ({
   currentSeat: r.current_seat,
   lap: r.lap,
   turnStartedAt: r.turn_started_at ?? undefined,
+  graceUntil: r.timeout_grace_until ?? undefined,
   createdAt: r.created_at,
   startedAt: r.started_at ?? undefined,
   finishedAt: r.finished_at ?? undefined,
@@ -126,6 +135,50 @@ export function turnInfo(r: Pick<Relay, 'turn' | 'rounds' | 'members' | 'turnSta
   const deadline = r.turnStartedAt ? new Date(new Date(r.turnStartedAt).getTime() + r.turnHours * 3600_000) : undefined;
   return { total, current, lap, deadline, last: r.status === 'active' && remaining === 1 };
 }
+
+/** 자동 넘김: 마감 1시간 뒤 (서버와 같은 규칙, 013) */
+export const AUTO_PASS_AFTER_MS = 3600_000;
+/** 마감 임박: 1시간 이내 */
+export const DUE_SOON_MS = 3600_000;
+
+export type TurnPhase = 'normal' | 'soon' | 'overdue' | 'auto' | 'grace';
+
+/**
+ * 지금 차례의 마감 · 자동 넘김 시각과 상태 (서버 013 의 relay_due_at 과 같은 계산).
+ * now 는 서버 시각에 맞춘 값(clockOffset 반영)을 넘겨요.
+ * - 마감 = max(차례 시작 + 한 사람당 시간, 유예 시각)
+ * - grace: 유예 시각이 원래 마감보다 늦고 아직 유예 중 → 방장만 넘길 수 있음
+ */
+export function turnTiming(r: Pick<Relay, 'turnStartedAt' | 'turnHours' | 'graceUntil' | 'status'>, now: number) {
+  if (r.status !== 'active' || !r.turnStartedAt) return undefined;
+  const base = new Date(r.turnStartedAt).getTime() + r.turnHours * 3600_000;
+  const grace = r.graceUntil ? new Date(r.graceUntil).getTime() : -Infinity;
+  const due = Math.max(base, grace);
+  const autoAt = due + AUTO_PASS_AFTER_MS;
+  const phase: TurnPhase =
+    grace > base && now <= grace ? 'grace' : now > autoAt ? 'auto' : now > due ? 'overdue' : due - now <= DUE_SOON_MS ? 'soon' : 'normal';
+  return { due, autoAt, phase };
+}
+
+/** 쓰던 차례가 이미 넘어갔을 때 (013: post_relay 가 TURN_MOVED) */
+export class TurnMovedError extends Error {
+  constructor() {
+    super('차례가 넘어갔어요');
+    this.name = 'TurnMovedError';
+  }
+}
+
+/** 서버에 함수가 아직 없음 (013 미적용) */
+function isMissingFunction(e: unknown) {
+  const err = e as { code?: string; message?: string } | null;
+  return err?.code === 'PGRST202' || err?.code === '42883' || /could not find the function|does not exist/i.test(err?.message ?? '');
+}
+function isTurnMoved(e: unknown) {
+  const err = e as { code?: string; message?: string } | null;
+  return err?.code === 'BLR01' || /^TURN_MOVED/.test(err?.message ?? '');
+}
+
+export type PassResult = 'passed' | 'not_due' | 'already_moved' | 'inactive';
 
 type TermRow = { id: string; user_id: string; term: string; meaning: string; created_at: string };
 const fromTermRow = (t: TermRow): RelayTerm => ({ id: t.id, userId: t.user_id, term: t.term, meaning: t.meaning, createdAt: t.created_at });
@@ -155,8 +208,18 @@ interface RelayState {
   join: (code: string) => Promise<string>;
   start: (id: string) => Promise<void>;
   leave: (id: string) => Promise<void>;
-  post: (id: string, body: string, question: string) => Promise<void>;
-  skip: (id: string) => Promise<void>;
+  /** 013 시간 초과 기능을 서버가 지원하는지 (처음 확인 전 unknown) */
+  timeoutApi: 'unknown' | 'yes' | 'no';
+  /** 서버 시각 - 이 기기 시각 (ms). 마감 판단을 서버 시각 기준으로 */
+  clockOffset: number;
+  /** 글 쓰기. turn: 쓰기 시작한 차례 번호 — 그새 넘어갔으면 TurnMovedError */
+  post: (id: string, body: string, question: string, turn: number) => Promise<void>;
+  /** 방장 넘기기 (같은 차례 요청은 한 번만) */
+  skip: (id: string, turn: number) => Promise<PassResult>;
+  /** 마감 뒤 다른 멤버가 바통 넘기기 */
+  pass: (id: string, turn: number) => Promise<PassResult>;
+  /** 방을 열 때 · 주기적으로: 자동 넘김 시각이 지났으면 서버가 한 차례 넘김. 넘겼으면 true */
+  checkTimeout: (id: string, turn: number) => Promise<boolean>;
   /** 방장: 시작 전 바퀴 수·한 사람당 시간 바꾸기 */
   updateSettings: (id: string, rounds: number, turnHours: number) => Promise<void>;
   /** 방장: 멤버 내보내기 (다시 들어올 수 없음) */
@@ -172,6 +235,8 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
   list: [],
   listStatus: 'idle',
   details: {},
+  timeoutApi: 'unknown',
+  clockOffset: 0,
 
   loadList: async () => {
     if (!supabase) return;
@@ -206,13 +271,26 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
       ...base,
       terms,
       posts: (
-        posts.data as { id: string; user_id: string; turn: number; lap?: number | null; skipped?: boolean; body: string | null; question: string | null; created_at: string }[]
+        posts.data as {
+          id: string;
+          user_id: string;
+          turn: number;
+          lap?: number | null;
+          skipped?: boolean;
+          skip_reason?: RelaySkipReason | null;
+          skipped_by?: string | null;
+          body: string | null;
+          question: string | null;
+          created_at: string;
+        }[]
       ).map((p) => ({
         id: p.id,
         userId: p.user_id,
         turn: p.turn,
         lap: p.lap ?? undefined,
         skipped: Boolean(p.skipped),
+        skipReason: p.skip_reason ?? undefined,
+        skippedBy: p.skipped_by ?? undefined,
         body: p.body ?? '',
         question: p.question ?? undefined,
         createdAt: p.created_at,
@@ -259,16 +337,65 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
     });
   },
 
-  post: async (id, body, question) => {
-    const { error } = await db().rpc('post_relay', { p_id: id, p_body: body, p_question: question });
+  post: async (id, body, question, turn) => {
+    const client = db();
+    const legacy = () => client.rpc('post_relay', { p_id: id, p_body: body, p_question: question });
+    let { error } = get().timeoutApi === 'no' ? await legacy() : await client.rpc('post_relay', { p_id: id, p_body: body, p_question: question, p_turn: turn });
+    if (error && isMissingFunction(error)) {
+      set({ timeoutApi: 'no' });
+      ({ error } = await legacy());
+    }
+    if (error && isTurnMoved(error)) {
+      await get().loadDetail(id);
+      throw new TurnMovedError();
+    }
     if (error) throw error;
     await get().loadDetail(id);
   },
 
-  skip: async (id) => {
-    const { error } = await db().rpc('skip_relay_turn', { p_id: id });
+  skip: async (id, turn) => {
+    const client = db();
+    if (get().timeoutApi !== 'no') {
+      const { data, error } = await client.rpc('skip_relay_turn', { p_id: id, p_turn: turn });
+      if (!error) {
+        await get().loadDetail(id);
+        return ((data as { result?: PassResult } | null)?.result ?? 'passed') as PassResult;
+      }
+      if (!isMissingFunction(error)) throw error;
+      set({ timeoutApi: 'no' });
+    }
+    const { error } = await client.rpc('skip_relay_turn', { p_id: id });
     if (error) throw error;
     await get().loadDetail(id);
+    return 'passed';
+  },
+
+  pass: async (id, turn) => {
+    const { data, error } = await db().rpc('pass_relay_turn', { p_id: id, p_turn: turn });
+    if (error) {
+      if (isMissingFunction(error)) set({ timeoutApi: 'no' });
+      throw error;
+    }
+    const res = data as { result: PassResult; now?: string };
+    if (res.now) set({ clockOffset: new Date(res.now).getTime() - Date.now() });
+    await get().loadDetail(id);
+    return res.result;
+  },
+
+  checkTimeout: async (id, turn) => {
+    if (!supabase || get().timeoutApi === 'no') return false;
+    const { data, error } = await supabase.rpc('check_relay_timeout', { p_id: id, p_turn: turn });
+    if (error) {
+      if (isMissingFunction(error)) set({ timeoutApi: 'no' });
+      return false; // 확인 실패는 화면을 막지 않음 (다음 확인 때 다시)
+    }
+    const res = data as { result: string; now?: string };
+    set({ timeoutApi: 'yes', ...(res.now ? { clockOffset: new Date(res.now).getTime() - Date.now() } : {}) });
+    if (res.result === 'skipped' || res.result === 'already_moved') {
+      await get().loadDetail(id);
+      return res.result === 'skipped';
+    }
+    return false;
   },
 
   updateSettings: async (id, rounds, turnHours) => {
@@ -308,5 +435,5 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
     await get().loadDetail(id);
   },
 
-  clear: () => set({ list: [], listStatus: 'idle', details: {} }),
+  clear: () => set({ list: [], listStatus: 'idle', details: {}, timeoutApi: 'unknown', clockOffset: 0 }),
 }));
