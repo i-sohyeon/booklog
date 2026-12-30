@@ -13,13 +13,15 @@ interface BookRowProps {
   rank?: number;
   change?: number | null;
   aside?: ReactNode;
+  /** 순위 목록처럼 여러 줄을 한눈에: 작은 표지 · 좁은 줄 간격 */
+  compact?: boolean;
 }
 
 /** 차트·검색·리스트용 한 줄: (순위) 표지 · 제목 · 저자 · 장르 · 평균 별점 */
-export function BookRow({ book, rank, change, aside }: BookRowProps) {
+export function BookRow({ book, rank, change, aside, compact = false }: BookRowProps) {
   const summary = ratingSummary(book.id);
   return (
-    <div className={styles.row}>
+    <div className={compact ? `${styles.row} ${styles.compact}` : styles.row}>
       <Link to={paths.book(book.id)} className={styles.link}>
         {rank !== undefined && (
           <span className={styles.rankCol}>
@@ -27,7 +29,7 @@ export function BookRow({ book, rank, change, aside }: BookRowProps) {
             {change !== undefined && <Change value={change} />}
           </span>
         )}
-        <BookCover book={book} size="sm" />
+        <BookCover book={book} size={compact ? 'xs' : 'sm'} />
         <span className={styles.text}>
           <strong>{book.title}</strong>
           <span className={styles.author}>{byline(book)}</span>
