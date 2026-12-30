@@ -14,6 +14,18 @@ export type RelayStatus = 'waiting' | 'active' | 'done';
 /** 토론 방식: 감상형(소설·에세이) / 공부형(경제·인문·과학 — 바통마다 질문 카드) */
 export type RelayMode = 'talk' | 'study';
 export type RelaySkipReason = 'timeout' | 'member' | 'host';
+/** 멤버 반응 (015): 👍 좋아요 · 💡 새로워요 · ❤️ 공감해요 */
+export type RelayReactionKind = 'like' | 'idea' | 'heart';
+export const REACTIONS: { kind: RelayReactionKind; emoji: string; label: string }[] = [
+  { kind: 'like', emoji: '👍', label: '좋아요' },
+  { kind: 'idea', emoji: '💡', label: '새로워요' },
+  { kind: 'heart', emoji: '❤️', label: '공감해요' },
+];
+export interface RelayReaction {
+  postId: string;
+  userId: string;
+  kind: RelayReactionKind;
+}
 
 /** 함께 만드는 용어장 (008_relay_study.sql) */
 export interface RelayTerm {
@@ -75,6 +87,8 @@ export interface RelayDetail extends Relay {
   posts: RelayPost[];
   /** 공부형만 불러옴 */
   terms: RelayTerm[];
+  /** 멤버 반응 (015 이전 서버면 빈 배열) */
+  reactions: RelayReaction[];
 }
 
 type RelayRow = {
@@ -173,6 +187,11 @@ function isMissingFunction(e: unknown) {
   const err = e as { code?: string; message?: string } | null;
   return err?.code === 'PGRST202' || err?.code === '42883' || /could not find the function|does not exist/i.test(err?.message ?? '');
 }
+/** 표가 아직 없음 (015 미적용) */
+function isMissingTable(e: unknown) {
+  const err = e as { code?: string; message?: string } | null;
+  return err?.code === 'PGRST205' || err?.code === '42P01' || /could not find the table|does not exist/i.test(err?.message ?? '');
+}
 function isTurnMoved(e: unknown) {
   const err = e as { code?: string; message?: string } | null;
   return err?.code === 'BLR01' || /^TURN_MOVED/.test(err?.message ?? '');
@@ -210,6 +229,10 @@ interface RelayState {
   leave: (id: string) => Promise<void>;
   /** 013 시간 초과 기능을 서버가 지원하는지 (처음 확인 전 unknown) */
   timeoutApi: 'unknown' | 'yes' | 'no';
+  /** 015 반응 기능을 서버가 지원하는지 */
+  reactionsApi: 'unknown' | 'yes' | 'no';
+  /** 반응 달기 · 바꾸기 · 취소(null). 화면에 먼저 반영하고, 실패하면 되돌림 */
+  react: (id: string, postId: string, kind: RelayReactionKind | null) => Promise<void>;
   /** 서버 시각 - 이 기기 시각 (ms). 마감 판단을 서버 시각 기준으로 */
   clockOffset: number;
   /** 글 쓰기. turn: 쓰기 시작한 차례 번호 — 그새 넘어갔으면 TurnMovedError */
@@ -236,6 +259,7 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
   listStatus: 'idle',
   details: {},
   timeoutApi: 'unknown',
+  reactionsApi: 'unknown',
   clockOffset: 0,
 
   loadList: async () => {
@@ -261,6 +285,18 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
     if (!relay.data) return null;
     if (posts.error) throw posts.error;
     const base = fromRow(relay.data as RelayRow);
+    // 반응: 표가 없는 서버(015 이전)면 조용히 빈 배열
+    let reactions: RelayReaction[] = [];
+    if (get().reactionsApi !== 'no') {
+      const rx = await client.from('relay_reactions').select('post_id, user_id, kind').eq('relay_id', id);
+      if (rx.error) {
+        if (isMissingTable(rx.error)) set({ reactionsApi: 'no' });
+        else throw rx.error;
+      } else {
+        set({ reactionsApi: 'yes' });
+        reactions = (rx.data as { post_id: string; user_id: string; kind: RelayReactionKind }[]).map((r) => ({ postId: r.post_id, userId: r.user_id, kind: r.kind }));
+      }
+    }
     let terms: RelayTerm[] = [];
     if (base.mode === 'study') {
       const t = await client.from('relay_terms').select('id, user_id, term, meaning, created_at').eq('relay_id', id).order('created_at', { ascending: true });
@@ -270,6 +306,7 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
     const detail: RelayDetail = {
       ...base,
       terms,
+      reactions,
       posts: (
         posts.data as {
           id: string;
@@ -398,6 +435,21 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
     return false;
   },
 
+  react: async (id, postId, kind) => {
+    const client = db();
+    const { data: auth } = await client.auth.getSession();
+    const me = auth.session?.user.id;
+    if (!me) throw new Error('로그인이 필요해요');
+    const apply = (list: RelayReaction[]) => [...list.filter((r) => !(r.postId === postId && r.userId === me)), ...(kind ? [{ postId, userId: me, kind }] : [])];
+    const before = get().details[id]?.reactions ?? [];
+    set((s) => (s.details[id] ? { details: { ...s.details, [id]: { ...s.details[id], reactions: apply(before) } } } : s));
+    const { error } = await client.rpc('set_relay_reaction', { p_post: postId, p_kind: kind });
+    if (error) {
+      set((s) => (s.details[id] ? { details: { ...s.details, [id]: { ...s.details[id], reactions: before } } } : s));
+      throw error;
+    }
+  },
+
   updateSettings: async (id, rounds, turnHours) => {
     const { error } = await db().rpc('update_relay_settings', { p_id: id, p_rounds: rounds, p_turn_hours: turnHours });
     if (error) throw error;
@@ -435,5 +487,5 @@ export const useRelayStore = create<RelayState>()((set, get) => ({
     await get().loadDetail(id);
   },
 
-  clear: () => set({ list: [], listStatus: 'idle', details: {}, timeoutApi: 'unknown', clockOffset: 0 }),
+  clear: () => set({ list: [], listStatus: 'idle', details: {}, timeoutApi: 'unknown', reactionsApi: 'unknown', clockOffset: 0 }),
 }));

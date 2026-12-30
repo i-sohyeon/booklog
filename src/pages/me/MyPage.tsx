@@ -17,6 +17,7 @@ import { useAuthGate } from '@/store/loginGate';
 import { GuestScreen } from '@/components/auth/LoginPrompt';
 import { UserRound as UserRoundIcon } from 'lucide-react';
 import { MemberLink } from '@/components/social/MemberLink';
+import { RelayBadges } from '@/components/relay/RelayBadges';
 import { ProfileEditSheet } from './ProfileEditSheet';
 import styles from './MyPage.module.scss';
 
@@ -110,6 +111,12 @@ function MyPageInner() {
           </div>
         )}
       </section>
+
+      {myCloudId && (
+        <div className={styles.badges}>
+          <RelayBadges />
+        </div>
+      )}
 
       <section className={styles.activity} aria-label="내 활동">
         <Tabs<Tab>

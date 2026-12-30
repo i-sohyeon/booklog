@@ -274,3 +274,11 @@
     color: var(--color-text-brand);
   }
 }
+
+/* 릴레이 배지 (#37 · #38) */
+.badges {
+  margin-top: var(--space-8);
+  &:empty {
+    display: none;
+  }
+}
