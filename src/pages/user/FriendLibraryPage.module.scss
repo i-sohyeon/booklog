@@ -221,3 +221,11 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* 받은 릴레이 배지 (#38) */
+.badges {
+  margin-top: var(--section-gap);
+  &:empty {
+    display: none;
+  }
+}

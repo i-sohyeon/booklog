@@ -16,6 +16,7 @@ import { Page, PageHeader } from '@/components/layout/Page';
 import { GuestScreen } from '@/components/auth/LoginPrompt';
 import { Avatar, BookCover, Button, EmptyState, ErrorState, LoadingRegion, Sheet, Skeleton, Spoiler, StarRating, Tabs } from '@/components/ui';
 import { PostCard } from '@/components/social/PostCard';
+import { RelayBadges } from '@/components/relay/RelayBadges';
 import styles from './FriendLibraryPage.module.scss';
 
 /** 친구 서재 놀러가기 — 친구가 공개한 기록만 보여요 */
@@ -80,6 +81,13 @@ function FriendLibrary() {
           </Button>
         )}
       </section>
+
+      {/* 받은 릴레이 배지: 서재를 공개한 경우만 (서버도 같은 규칙으로 막아요) */}
+      {profile?.libraryPublic && (
+        <div className={styles.badges}>
+          <RelayBadges userId={userId} title="받은 릴레이 배지" showLocked={false} />
+        </div>
+      )}
 
       {shelf.status === 'loading' || shelf.status === 'idle' ? (
         <LoadingRegion label="서재를 불러오는 중">
