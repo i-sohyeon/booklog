@@ -53,3 +53,35 @@
   flex: 1;
   gap: var(--space-3);
 }
+
+/* 마이 '내 후기': 작성자(나) 줄 대신 책 · 날짜, 아래 책 줄 없음 */
+.compact:is(article) {
+  padding: var(--space-4);
+  gap: var(--space-2);
+}
+.mineBook {
+  @include hit-area;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  > div {
+    width: 28px;
+    flex-shrink: 0;
+  }
+  strong {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &:hover strong {
+    color: var(--color-text-brand);
+  }
+}
+.lineCompact {
+  font-size: var(--text-body);
+  line-height: 1.6;
+}

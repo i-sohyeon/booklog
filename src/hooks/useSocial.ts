@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import type { Club, CurationList, Member, Post, Review } from '@/types/social';
+import type { Club, CurationList, Member, Post, RatingSummary, Review } from '@/types/social';
 import { ME_ID, SAMPLE_CLUBS, SAMPLE_LISTS, SAMPLE_MEMBERS, SAMPLE_POSTS, SAMPLE_REVIEWS } from '@/mocks/social';
 import { SAMPLE_CATALOG } from '@/mocks/catalog';
 import { useSocialStore } from '@/store/socialStore';
@@ -10,6 +10,8 @@ import { cloudUserFollowing, useCloudStore } from '@/store/cloudStore';
 import type { AvatarTone } from '@/types/social';
 import { useProfile } from './useProfile';
 import type { Book } from '@/types/book';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { ratingSummary, summarizeRatings } from '@/store/selectors';
 
 const memberMap = new Map(SAMPLE_MEMBERS.map((m) => [m.id, m]));
 const catalogMap = new Map(SAMPLE_CATALOG.map((b) => [b.id, b]));
@@ -96,9 +98,12 @@ export function useReviews(): ReviewView[] {
         createdAt: e.updatedAt,
         likes: 0,
       }));
-    // 가입한 다른 사람이 공개한 후기 (내 것은 위의 이 기기 기록으로 표시)
+    // 가입한 사람이 공개한 후기. 내 것은 위의 이 기기 기록으로 표시하고,
+    // 이 기기에 아직 없는 내 후기(다른 기기 · Safari 에서 쓴 것)만 서버 기록으로 채웁니다.
+    // 별점만 공개하고 한 줄 평이 없는 기록은 후기 목록에 넣지 않습니다(평점에는 포함).
+    const localMine = new Set(mine.map((m) => m.bookId));
     const friends: ReviewView[] = cloudReviews
-      .filter((r) => r.userId !== myId)
+      .filter((r) => Boolean(r.oneLiner) && (r.userId !== myId || !localMine.has(r.bookId)))
       .map((r) => {
         const likers = cloudLikes.filter((l) => l.kind === 'review' && l.targetId === r.id);
         return {
@@ -113,7 +118,7 @@ export function useReviews(): ReviewView[] {
           likes: 0,
           liked: myId !== null && likers.some((l) => l.userId === myId),
           likeCount: likers.length,
-          isMine: false,
+          isMine: r.userId === myId,
         };
       });
     const local = [...mine, ...SAMPLE_REVIEWS].map((r) => {
@@ -122,6 +127,22 @@ export function useReviews(): ReviewView[] {
     });
     return [...friends, ...local];
   }, [entries, liked, cloudReviews, cloudLikes, myId]);
+}
+
+/**
+ * 책 평점: 운영에서는 실제 기록만 — 내 별점 + 가입한 사람이 공개한 별점.
+ * 샘플 데이터 모드에서는 샘플 분포를 씁니다.
+ */
+export function useBookRatingSummary(bookId: string, myRating?: number): { summary: RatingSummary; isSample: boolean } {
+  const cloudReviews = useCloudStore((s) => s.reviews);
+  const myId = useMyCloudId();
+  return useMemo(() => {
+    if (!isSupabaseConfigured) return { summary: ratingSummary(bookId, myRating), isSample: true };
+    const forBook = cloudReviews.filter((r) => r.bookId === bookId);
+    const mine = myRating ?? forBook.find((r) => r.userId === myId)?.rating;
+    const others = forBook.filter((r) => r.userId !== myId).map((r) => r.rating);
+    return { summary: summarizeRatings(mine ? [mine, ...others] : others), isSample: false };
+  }, [bookId, myRating, cloudReviews, myId]);
 }
 
 export interface PostView extends Post {

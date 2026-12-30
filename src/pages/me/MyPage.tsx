@@ -40,7 +40,10 @@ function MyPageInner() {
     if (!p && params.has('people')) setParams({}, { replace: true });
   };
 
-  const reviews = useReviews().filter((r) => r.isMine);
+  // 최신순 (새로 쓴 후기가 맨 위)
+  const reviews = useReviews()
+    .filter((r) => r.isMine)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const lists = useLists().filter((l) => l.isMine);
   const clubs = useClubs().filter((c) => c.joined);
 
@@ -127,7 +130,7 @@ function MyPageInner() {
             ) : (
               <div className={styles.reviews}>
                 {reviews.map((r) => (
-                  <ReviewCard key={r.id} review={r} variant="row" />
+                  <ReviewCard key={r.id} review={r} variant="mine" />
                 ))}
               </div>
             ))}
