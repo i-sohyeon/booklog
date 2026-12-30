@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { BookA, Copy, Crown, Pencil, Plus, Repeat, Send, Share2, Trash2, UserPlus } from 'lucide-react';
+import { AlarmClock, BookA, Copy, Crown, Pencil, Plus, Repeat, Send, Share2, Trash2, UserPlus } from 'lucide-react';
 import { useBookLookup, useMemberLookup, useMyCloudId } from '@/hooks/useSocial';
-import { relayError, turnInfo, useRelayStore, type RelayDetail, type RelayTerm } from '@/store/relayStore';
+import { relayError, turnInfo, turnTiming, TurnMovedError, useRelayStore, type PassResult, type RelayDetail, type RelayPost, type RelayTerm, type TurnPhase } from '@/store/relayStore';
 import { useCloudStore } from '@/store/cloudStore';
 import { useAuthGate } from '@/store/loginGate';
 import { GuestScreen } from '@/components/auth/LoginPrompt';
@@ -14,15 +14,59 @@ import { cn } from '@/lib/cn';
 import styles from './Relay.module.scss';
 import { HOUR_OPTIONS, ROUND_OPTIONS, STUDY_STEPS, studyStep, toHours, toRounds, type Hours, type Rounds } from './relayOptions';
 
-/** 마감까지 남은 시간 */
-function remaining(deadline: Date | undefined, now: number) {
-  if (!deadline) return '';
-  const ms = deadline.getTime() - now;
-  if (ms <= 0) return '마감 시간이 지났어요';
+/** 남은 시간 한 줄 */
+function leftText(ms: number) {
   const h = Math.floor(ms / 3600_000);
-  if (h >= 24) return `마감까지 ${Math.floor(h / 24)}일 ${h % 24}시간`;
-  if (h >= 1) return `마감까지 ${h}시간`;
-  return `마감까지 ${Math.max(1, Math.floor(ms / 60_000))}분`;
+  if (h >= 24) return `${Math.floor(h / 24)}일 ${h % 24}시간`;
+  if (h >= 1) return `${h}시간 ${Math.floor((ms % 3600_000) / 60_000)}분`;
+  return `${Math.max(1, Math.ceil(ms / 60_000))}분`;
+}
+
+/** 시각 표시: 오늘이면 '오후 3:20', 아니면 '12월 31일 오후 3:20' */
+function clockText(ms: number) {
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.getMonth() + 1}월 ${d.getDate()}일 ${time}`;
+}
+
+type Timing = NonNullable<ReturnType<typeof turnTiming>>;
+
+/**
+ * 지금 차례 상태 문장 (색만으로 구분하지 않게 글로). 013 이 없는 서버면 예전처럼 남은 시간만.
+ * - 자동 넘김 '가능 시점'과 실제로 넘어간 시각(기록)은 따로 보여 줌
+ */
+function phaseText(t: Timing | undefined, now: number, mine: boolean, timeoutOn: boolean): { label: string; detail?: string } {
+  if (!t) return { label: '' };
+  if (!timeoutOn) return { label: now > t.due ? '마감 시간이 지났어요' : `마감까지 ${leftText(t.due - now)}` };
+  switch (t.phase) {
+    case 'grace':
+      return {
+        label: `유예 중 · ${clockText(t.due)}까지`,
+        detail: mine
+          ? `새 시간 규칙 전부터 진행하던 릴레이라 ${clockText(t.due)}까지 여유 있게 써 주세요.`
+          : `새 시간 규칙 전부터 진행하던 릴레이라 ${clockText(t.due)}까지는 방장만 차례를 넘길 수 있어요.`,
+      };
+    case 'normal':
+      return { label: `마감까지 ${leftText(t.due - now)}`, detail: `마감 ${clockText(t.due)}` };
+    case 'soon':
+      return { label: `마감 임박 · ${leftText(t.due - now)} 남았어요`, detail: `마감 ${clockText(t.due)}` };
+    case 'overdue':
+      return {
+        label: '마감 시간이 지났어요',
+        detail: mine
+          ? `바통이 넘어가기 전까지는 쓸 수 있어요. ${clockText(t.autoAt)}부터 자동으로 다음 사람에게 넘어가요.`
+          : `${clockText(t.autoAt)}부터 자동으로 넘어가요. 그 전에 다음 사람에게 바통을 넘길 수 있어요.`,
+      };
+    case 'auto':
+      return { label: '자동 넘김 시간이 지났어요', detail: '방을 연 멤버가 있으면 다음 사람에게 바로 넘어가요.' };
+  }
+}
+
+/** 넘어간 차례 기록 문장 */
+function skipText(p: RelayPost, nameOf: (id: string) => string) {
+  if (p.skipReason === 'timeout') return '⏰ 시간 초과로 넘어갔어요';
+  if (p.skipReason === 'member') return `${p.skippedBy ? nameOf(p.skippedBy) : '멤버'}님이 바통을 넘겼어요`;
+  return '방장이 차례를 넘겼어요';
 }
 
 export function RelayRoomPage() {
@@ -91,6 +135,7 @@ function RelayRoom() {
 
 function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promise<void> }) {
   const me = useMyCloudId();
+  const showToast = useToast((s) => s.show);
   const findBook = useBookLookup();
   const findMember = useMemberLookup();
   const book = findBook(relay.bookId);
@@ -98,11 +143,35 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
   const isHost = relay.hostId === me;
   const study = relay.mode === 'study';
   const [tab, setTab] = useState<'thread' | 'terms'>('thread');
-  const [now, setNow] = useState(Date.now());
+  const timeoutOn = useRelayStore((s) => s.timeoutApi) === 'yes';
+  const clockOffset = useRelayStore((s) => s.clockOffset);
+  const checkTimeout = useRelayStore((s) => s.checkTimeout);
+  const [tick, setTick] = useState(Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60_000);
+    const t = setInterval(() => setTick(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
+  const now = tick + clockOffset; // 서버 시각 기준
+  const timing = turnTiming(relay, now);
+
+  // 방을 열 때 · 차례가 바뀔 때 · 자동 넘김 시각이 지났을 때: 서버가 확인해서 한 차례만 넘김 (013)
+  const lastCheck = useRef(0);
+  const autoDue = timing?.phase === 'auto';
+  useEffect(() => {
+    if (relay.status !== 'active' || Date.now() - lastCheck.current < 20_000) return;
+    lastCheck.current = Date.now();
+    void checkTimeout(relay.id, relay.turn);
+  }, [relay.id, relay.turn, relay.status, autoDue, tick, checkTimeout]);
+
+  // 쓰던 글: 차례가 넘어가도 지우지 않고 '글 복사'로 살림
+  const [draft, setDraft] = useState({ turn: relay.turn, body: '', next: '' });
+  const [moved, setMoved] = useState<string | null>(null);
+  const posted = useRef<number | null>(null);
+  useEffect(() => {
+    if (draft.turn === relay.turn) return;
+    if (draft.body.trim() && posted.current !== draft.turn) setMoved(draft.body);
+    setDraft({ turn: relay.turn, body: '', next: '' });
+  }, [relay.turn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 바통 기록: 서버 기록 그대로 (넘긴 차례도 기록됨). 예전 버전에서 넘긴 차례는 기록이 없어 빈 칸으로
   const timeline = useMemo(() => {
@@ -111,7 +180,7 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
     return Array.from({ length: relay.turn }, (_, t) => {
       const post = byTurn.get(t);
       lap = post?.lap ?? lap;
-      return { turn: t, lap, post: post && !post.skipped ? post : undefined, userId: post?.userId };
+      return { turn: t, lap, post: post && !post.skipped ? post : undefined, skip: post?.skipped ? post : undefined, userId: post?.userId };
     });
   }, [relay.posts, relay.turn]);
   const lastQuestion = [...relay.posts].reverse().find((p) => p.question);
@@ -178,7 +247,7 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
           </h2>
           {timeline.length === 0 && <p className={styles.muted}>첫 바통을 기다리고 있어요.</p>}
           <ol className={styles.posts}>
-            {timeline.map(({ turn, lap, post, userId }) => {
+            {timeline.map(({ turn, lap, post, skip, userId }) => {
               const m = userId ? findMember(userId) : undefined;
               return (
                 <li key={turn} className={cn(styles.post, !post && styles.skipped)}>
@@ -190,7 +259,7 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
                       <span className={styles.who}>
                         <Avatar name={m?.nickname ?? '?'} tone={m?.tone} size="sm" />
                         <strong>{m?.nickname ?? '참여자'}</strong>
-                        {post && <span>{formatRelative(post.createdAt)}</span>}
+                        {(post ?? skip) && <span>{formatRelative((post ?? skip)!.createdAt)}</span>}
                       </span>
                     }
                     headerAside={
@@ -211,12 +280,44 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
                     }
                   >
                     {study && post && <span className={cn(styles.stepTag, styles.postStep)}>{studyStep(turn).label}</span>}
-                    {post ? <p className={styles.body}>{post.body}</p> : <p className={styles.muted}>차례를 방장이 넘겼어요.</p>}
+                    {post ? (
+                      <p className={styles.body}>{post.body}</p>
+                    ) : (
+                      <p className={styles.muted}>{skip ? skipText(skip, (id) => findMember(id).nickname) : '방장이 차례를 넘겼어요'}</p>
+                    )}
                   </Card>
                 </li>
               );
             })}
           </ol>
+        </section>
+      )}
+
+      {moved && (
+        <section className={styles.movedBox} role="status" aria-label="넘어간 차례에 쓰던 글">
+          <p className={styles.turnTitle}>쓰는 동안 차례가 넘어갔어요</p>
+          <p className={styles.muted}>쓴 글은 지우지 않았어요. 복사해 두었다가 다음 차례에 써 주세요.</p>
+          <p className={styles.movedText}>{moved}</p>
+          <div className={styles.movedActions}>
+            <Button
+              size="sm"
+              variant="outline"
+              leadingIcon={<Copy aria-hidden />}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(moved);
+                  showToast('글을 복사했어요');
+                } catch {
+                  showToast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요');
+                }
+              }}
+            >
+              글 복사
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setMoved(null)}>
+              닫기
+            </Button>
+          </div>
         </section>
       )}
 
@@ -229,7 +330,16 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
           question={lastQuestion?.question}
           asker={lastQuestion ? findMember(lastQuestion.userId).nickname : undefined}
           last={info.last}
-          deadline={remaining(info.deadline, now)}
+          status={phaseText(timing, now, info.current.userId === me, timeoutOn)}
+          phase={timing?.phase}
+          timeoutOn={timeoutOn}
+          draft={draft}
+          setDraft={setDraft}
+          onPosted={(t) => (posted.current = t)}
+          onMoved={(text) => {
+            posted.current = null;
+            setMoved(text);
+          }}
           reload={reload}
           onOpenTerms={() => setTab('terms')}
         />
@@ -472,6 +582,8 @@ function WaitingRoom({ relay, isHost }: { relay: RelayDetail; isHost: boolean })
   );
 }
 
+type Draft = { turn: number; body: string; next: string };
+
 function CurrentTurn({
   relay,
   mine,
@@ -480,7 +592,13 @@ function CurrentTurn({
   question,
   asker,
   last,
-  deadline,
+  status,
+  phase,
+  timeoutOn,
+  draft,
+  setDraft,
+  onPosted,
+  onMoved,
   reload,
   onOpenTerms,
 }: {
@@ -492,29 +610,63 @@ function CurrentTurn({
   question?: string;
   asker?: string;
   last: boolean;
-  deadline: string;
+  status: { label: string; detail?: string };
+  phase?: TurnPhase;
+  timeoutOn: boolean;
+  draft: Draft;
+  setDraft: (d: Draft) => void;
+  onPosted: (turn: number) => void;
+  onMoved: (text: string) => void;
   reload: () => Promise<void>;
 }) {
   const post = useRelayStore((s) => s.post);
   const skip = useRelayStore((s) => s.skip);
+  const pass = useRelayStore((s) => s.pass);
   const showToast = useToast((s) => s.show);
-  const [body, setBody] = useState('');
-  const [next, setNext] = useState('');
   const [busy, setBusy] = useState(false);
-  const [confirmSkip, setConfirmSkip] = useState(false);
+  const [confirm, setConfirm] = useState<'host' | 'member' | null>(null);
   // 공부형: 이번 바통의 질문 카드와 다음 카드
   const step = relay.mode === 'study' ? studyStep(relay.turn) : undefined;
   const nextStep = relay.mode === 'study' ? studyStep(relay.turn + 1) : undefined;
+  // 마감 뒤에는 지금 차례가 아닌 멤버 누구나 넘길 수 있음 (유예 중 · 마감 전에는 방장만)
+  const memberCanPass = timeoutOn && (phase === 'overdue' || phase === 'auto');
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!body.trim() || busy) return;
+    if (!draft.body.trim() || busy) return;
+    setBusy(true);
+    const turn = relay.turn;
+    onPosted(turn);
+    try {
+      await post(relay.id, draft.body, last ? '' : draft.next, turn);
+      showToast(last ? '마지막 바통으로 완주했어요' : '바통을 넘겼어요');
+    } catch (err) {
+      if (err instanceof TurnMovedError) {
+        onMoved(draft.body);
+        showToast('차례가 넘어갔어요. 쓴 글은 남겨 두었어요');
+      } else {
+        onPosted(-1);
+        showToast(relayError(err));
+        void reload();
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doPass = async (kind: 'host' | 'member') => {
     setBusy(true);
     try {
-      await post(relay.id, body, last ? '' : next);
-      setBody('');
-      setNext('');
-      showToast(last ? '마지막 바통으로 완주했어요' : '바통을 넘겼어요');
+      const res: PassResult = kind === 'host' ? await skip(relay.id, relay.turn) : await pass(relay.id, relay.turn);
+      const msg: Record<PassResult, string> = {
+        passed: '다음 사람에게 바통을 넘겼어요',
+        already_moved: '이미 다음 차례로 넘어갔어요',
+        not_due: '아직 마감 전이에요',
+        inactive: '진행 중인 릴레이가 아니에요',
+      };
+      showToast(msg[res]);
+      setConfirm(null);
+      if (res !== 'passed') void reload();
     } catch (err) {
       showToast(relayError(err));
       void reload();
@@ -523,60 +675,63 @@ function CurrentTurn({
     }
   };
 
+  const statusLine = (
+    <div className={styles.turnStatus} role="status" aria-live="polite">
+      {status.label && (
+        <p className={cn(styles.phase, phase && styles[`phase_${phase}`])}>
+          {(phase === 'overdue' || phase === 'auto') && <AlarmClock aria-hidden />}
+          {step ? `‘${step.label}’ 카드 · ` : ''}
+          {status.label}
+        </p>
+      )}
+      {status.detail && <p className={styles.muted}>{status.detail}</p>}
+    </div>
+  );
+
   if (!mine)
     return (
       <section className={styles.turnBox} aria-label="지금 차례">
         <p className={styles.turnTitle}>지금 {name}님 차례예요</p>
-        <p className={styles.muted}>
-          {step ? `‘${step.label}’ 카드 · ` : ''}
-          {deadline}
-        </p>
-        {isHost && (
-          <>
-            <button type="button" className={styles.textLink} onClick={() => setConfirmSkip(true)}>
-              응답이 없으면 차례 넘기기
-            </button>
-            <Sheet
-              open={confirmSkip}
-              onClose={() => setConfirmSkip(false)}
-              title={`${name}님 차례를 넘길까요?`}
-              description="이번 바통은 비워 두고 다음 사람 차례로 넘어가요."
-              footer={
-                <>
-                  <Button variant="ghost" onClick={() => setConfirmSkip(false)}>
-                    취소
-                  </Button>
-                  <Button
-                    loading={busy}
-                    onClick={async () => {
-                      setBusy(true);
-                      try {
-                        await skip(relay.id);
-                        showToast('차례를 넘겼어요');
-                        setConfirmSkip(false);
-                      } catch (err) {
-                        showToast(relayError(err));
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    넘기기
-                  </Button>
-                </>
-              }
-            >
-              {null}
-            </Sheet>
-          </>
+        {statusLine}
+        {memberCanPass && !isHost && (
+          <Button variant="outline" block onClick={() => setConfirm('member')}>
+            다음 사람에게 바통 넘기기
+          </Button>
         )}
+        {isHost && (
+          <button type="button" className={styles.textLink} onClick={() => setConfirm('host')}>
+            {memberCanPass ? '다음 사람에게 바통 넘기기' : '응답이 없으면 차례 넘기기'}
+          </button>
+        )}
+        <Sheet
+          open={confirm !== null}
+          onClose={() => setConfirm(null)}
+          title={`${name}님 차례를 넘길까요?`}
+          description={
+            confirm === 'member'
+              ? '마감이 지나 다음 사람에게 바통을 넘겨요. 이번 바통은 비워 두고, 내가 넘겼다고 기록에 남아요.'
+              : '이번 바통은 비워 두고 다음 사람 차례로 넘어가요. 방장이 넘겼다고 기록에 남아요.'
+          }
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setConfirm(null)}>
+                취소
+              </Button>
+              <Button loading={busy} onClick={() => confirm && doPass(confirm)}>
+                넘기기
+              </Button>
+            </>
+          }
+        >
+          {null}
+        </Sheet>
       </section>
     );
 
   return (
     <form className={cn(styles.turnBox, styles.turnMine)} onSubmit={submit} aria-label="내 차례">
       <p className={styles.turnTitle}>내 차례예요!</p>
-      <p className={styles.muted}>{deadline}</p>
+      {statusLine}
       {step && (
         <div className={styles.stepCard}>
           <span className={styles.stepTag}>
@@ -607,8 +762,8 @@ function CurrentTurn({
         maxLength={1000}
         placeholder={step ? step.placeholder : '질문에 답하거나, 읽으며 든 생각을 자유롭게 써 주세요.'}
         hint={step && question ? '질문 카드와 앞사람 질문 중 편한 쪽에 답해도 좋아요.' : undefined}
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
+        value={draft.body}
+        onChange={(e) => setDraft({ ...draft, body: e.target.value })}
       />
       {!last && (
         <TextField
@@ -617,11 +772,11 @@ function CurrentTurn({
           maxLength={200}
           hint={nextStep ? `다음 사람은 ‘${nextStep.label}’ 카드를 받아요. 덧붙이고 싶은 질문이 있으면 남겨 주세요.` : undefined}
           placeholder={nextStep ? '예: 그 용어가 우리 생활에선 어디에 보일까요?' : '예: 가장 오래 남은 장면은 어디였나요?'}
-          value={next}
-          onChange={(e) => setNext(e.target.value)}
+          value={draft.next}
+          onChange={(e) => setDraft({ ...draft, next: e.target.value })}
         />
       )}
-      <Button type="submit" block size="lg" disabled={!body.trim()} loading={busy} leadingIcon={<Send aria-hidden />}>
+      <Button type="submit" block size="lg" disabled={!draft.body.trim()} loading={busy} leadingIcon={<Send aria-hidden />}>
         {last ? '마지막 바통으로 완주하기' : '바통 넘기기'}
       </Button>
     </form>
