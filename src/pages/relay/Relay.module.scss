@@ -15,6 +15,11 @@
 }
 .textLink {
   align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  @include hit-area; /* 보이는 크기는 그대로, 누르는 영역만 44px (#54) */
   font-size: var(--text-label);
   font-weight: var(--font-bold);
   color: var(--color-text-brand);
@@ -113,6 +118,7 @@
 }
 .cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 긴 제목이 카드를 화면 밖으로 밀지 않게 (#54) */
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -153,7 +159,12 @@
 }
 .cardTitle {
   font-size: var(--text-body);
-  @include truncate;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .cardMeta {
   font-size: var(--text-caption);
@@ -289,17 +300,17 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 10px;
-  color: var(--color-accent-strong);
+  font-size: var(--text-micro);
+  color: var(--ochre-700); /* 흰 바탕 · ochre-100 바탕 모두 4.5:1 이상 (#54) */
   svg {
     width: 11px;
     height: 11px;
   }
 }
 .nowTag {
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: var(--font-bold);
-  color: var(--color-accent-strong);
+  color: var(--ochre-700);
 }
 
 .invite {
@@ -404,6 +415,7 @@
   }
 }
 .baton {
+  white-space: nowrap;
   font-size: var(--text-micro);
   font-weight: var(--font-bold);
   color: var(--color-text-brand);
@@ -413,11 +425,27 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   font-size: var(--text-caption);
   color: var(--color-text-tertiary);
+  > :first-child {
+    flex-shrink: 0;
+  }
+}
+// 이름 위 · 시간 아래 두 줄 (#54: 320px 에서 이름 · 시간이 세로로 깨지던 문제). 긴 닉네임은 말줄임
+.whoText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
   strong {
     color: var(--color-text);
     font-size: var(--text-label);
+    @include truncate;
+  }
+  span {
+    white-space: nowrap;
+    font-size: var(--text-micro);
   }
 }
 .body {
@@ -576,7 +604,7 @@
     font-size: var(--text-label);
     font-weight: var(--font-bold);
     color: var(--color-text-brand);
-    min-height: 36px;
+    min-height: 44px;
     &::-webkit-details-marker {
       display: none;
     }
@@ -789,6 +817,7 @@
 }
 .termActions {
   display: inline-flex;
+  gap: var(--space-3); /* 고치기 · 지우기 터치 영역(44px)이 겹치지 않게 */
   margin-left: auto;
   margin-right: -8px;
 }

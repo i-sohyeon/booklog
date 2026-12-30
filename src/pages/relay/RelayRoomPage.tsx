@@ -258,8 +258,10 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
                     header={
                       <span className={styles.who}>
                         <Avatar name={m?.nickname ?? '?'} tone={m?.tone} size="sm" />
-                        <strong>{m?.nickname ?? '참여자'}</strong>
-                        {(post ?? skip) && <span>{formatRelative((post ?? skip)!.createdAt)}</span>}
+                        <span className={styles.whoText}>
+                          <strong>{m?.nickname ?? '참여자'}</strong>
+                          {(post ?? skip) && <span>{formatRelative((post ?? skip)!.createdAt)}</span>}
+                        </span>
                       </span>
                     }
                     headerAside={
