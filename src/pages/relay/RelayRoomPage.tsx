@@ -2,7 +2,21 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useNavigate, useParams } from 'react-router';
 import { AlarmClock, BookA, Copy, Crown, Pencil, Plus, Repeat, Send, Share2, Trash2, UserPlus } from 'lucide-react';
 import { useBookLookup, useMemberLookup, useMyCloudId } from '@/hooks/useSocial';
-import { relayError, turnInfo, turnTiming, TurnMovedError, useRelayStore, type PassResult, type RelayDetail, type RelayPost, type RelayTerm, type TurnPhase } from '@/store/relayStore';
+import {
+  REACTIONS,
+  relayError,
+  turnInfo,
+  turnTiming,
+  TurnMovedError,
+  useRelayStore,
+  type PassResult,
+  type RelayDetail,
+  type RelayPost,
+  type RelayReaction,
+  type RelayReactionKind,
+  type RelayTerm,
+  type TurnPhase,
+} from '@/store/relayStore';
 import { useCloudStore } from '@/store/cloudStore';
 import { useAuthGate } from '@/store/loginGate';
 import { GuestScreen } from '@/components/auth/LoginPrompt';
@@ -60,6 +74,61 @@ function phaseText(t: Timing | undefined, now: number, mine: boolean, timeoutOn:
     case 'auto':
       return { label: '자동 넘김 시간이 지났어요', detail: '방을 연 멤버가 있으면 다음 사람에게 바로 넘어가요.' };
   }
+}
+
+/**
+ * 멤버 반응 (015): 글 하나에 한 사람이 한 번. 같은 걸 다시 누르면 취소, 다른 걸 누르면 바꿈.
+ * 내 글에는 누를 수 없고 받은 수만 보여 줘요.
+ */
+function ReactionBar({ relayId, post, reactions, me }: { relayId: string; post: RelayPost; reactions: RelayReaction[]; me: string | null }) {
+  const react = useRelayStore((s) => s.react);
+  const showToast = useToast((s) => s.show);
+  const [busy, setBusy] = useState(false);
+  const forPost = reactions.filter((r) => r.postId === post.id);
+  const mineKind = forPost.find((r) => r.userId === me)?.kind;
+  const own = post.userId === me;
+  const count = (k: RelayReactionKind) => forPost.filter((r) => r.kind === k).length;
+  if (own && forPost.length === 0) return null;
+
+  const toggle = async (k: RelayReactionKind) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await react(relayId, post.id, mineKind === k ? null : k);
+    } catch (err) {
+      showToast(relayError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={styles.reactions} role="group" aria-label={own ? '내 글이 받은 반응' : '반응 남기기'}>
+      {REACTIONS.map(({ kind, emoji, label }) => {
+        const n = count(kind);
+        if (own)
+          return n > 0 ? (
+            <span key={kind} className={cn(styles.reaction, styles.reactionStatic)} aria-label={`${label} ${n}명`}>
+              <span aria-hidden>{emoji}</span>
+              <span aria-hidden>{n}</span>
+            </span>
+          ) : null;
+        return (
+          <button
+            key={kind}
+            type="button"
+            className={styles.reaction}
+            aria-pressed={mineKind === kind}
+            aria-label={`${label}${n ? ` ${n}명` : ''}`}
+            onClick={() => toggle(kind)}
+          >
+            <span aria-hidden>{emoji}</span>
+            {n > 0 && <span aria-hidden>{n}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 /** 넘어간 차례 기록 문장 */
@@ -144,6 +213,7 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
   const study = relay.mode === 'study';
   const [tab, setTab] = useState<'thread' | 'terms'>('thread');
   const timeoutOn = useRelayStore((s) => s.timeoutApi) === 'yes';
+  const showReactions = useRelayStore((s) => s.reactionsApi) === 'yes';
   const clockOffset = useRelayStore((s) => s.clockOffset);
   const checkTimeout = useRelayStore((s) => s.checkTimeout);
   const [tick, setTick] = useState(Date.now());
@@ -270,14 +340,19 @@ function RelayView({ relay, reload }: { relay: RelayDetail; reload: () => Promis
                       </span>
                     }
                     footer={
-                      post?.question ? (
-                        <p className={styles.question}>
-                          <Send aria-hidden />
-                          <span>
-                            <em>다음 사람에게</em>
-                            {post.question}
-                          </span>
-                        </p>
+                      post && (post.question || showReactions) ? (
+                        <div className={styles.postFoot}>
+                          {post.question && (
+                            <p className={styles.question}>
+                              <Send aria-hidden />
+                              <span>
+                                <em>다음 사람에게</em>
+                                {post.question}
+                              </span>
+                            </p>
+                          )}
+                          {showReactions && <ReactionBar relayId={relay.id} post={post} reactions={relay.reactions} me={me} />}
+                        </div>
                       ) : undefined
                     }
                   >
