@@ -422,9 +422,28 @@ function RecordRows({ items }: { items: ShelfItem[] }) {
 
 // ---------------------------------------------------------------------------
 // 책꽂이: 해마다 한 칸, 다 읽은 순서대로 책등이 왼쪽부터 꽂힘.
-// 실제 책장처럼 몇 권(별점이 높은 책, 6권에 1권꼴)은 표지가 앞을 보게 세워 둠
+// 책등만 / 표지만 골라 보기 (마지막 선택을 기억)
 // ---------------------------------------------------------------------------
+type ShelfLook = 'spine' | 'cover';
+const LOOK_KEY = 'booklog.shelfLook';
+const readLook = (): ShelfLook => {
+  try {
+    return localStorage.getItem(LOOK_KEY) === 'cover' ? 'cover' : 'spine';
+  } catch {
+    return 'spine';
+  }
+};
+
 function ShelfView({ items }: { items: ShelfItem[] }) {
+  const [look, setLook] = useState<ShelfLook>(readLook);
+  const changeLook = (v: ShelfLook) => {
+    setLook(v);
+    try {
+      localStorage.setItem(LOOK_KEY, v);
+    } catch {
+      /* 저장 못 해도 이번 화면에서는 바뀜 */
+    }
+  };
   const years = useMemo(() => {
     const map = new Map<string, ShelfItem[]>();
     for (const i of items) {
@@ -433,44 +452,54 @@ function ShelfView({ items }: { items: ShelfItem[] }) {
     }
     return [...map.entries()]
       .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([y, list]) => {
-        const sorted = [...list].sort((a, b) => a.entry.finishedAt!.localeCompare(b.entry.finishedAt!));
-        const faceCount = Math.max(1, Math.round(sorted.length / 6));
-        const faceOut = new Set(
-          [...sorted]
-            .sort((a, b) => (b.entry.rating ?? 0) - (a.entry.rating ?? 0) || b.entry.finishedAt!.localeCompare(a.entry.finishedAt!))
-            .slice(0, faceCount)
-            .map((i) => i.book.id),
-        );
-        return [y, sorted, faceOut] as const;
-      });
+      .map(([y, list]) => [y, [...list].sort((a, b) => a.entry.finishedAt!.localeCompare(b.entry.finishedAt!))] as const);
   }, [items]);
 
   return (
     <div className={styles.groups}>
-      {years.map(([y, list, faceOut]) => (
-        <section key={y} aria-label={`${y}년 책꽂이`}>
-          <h3 className={styles.groupTitle}>
-            {y}년 <span>{list.length}권</span>
-          </h3>
-          <div className={styles.bookcase}>
-            <ul role="list" className={styles.shelf} style={{ '--spine-max': `${SPINE_MAX_HEIGHT}px` } as CSSProperties}>
-              {list.map(({ book, entry }) => (
-                <li key={book.id} className={styles.slot}>
-                  <Link
-                    to={paths.book(book.id)}
-                    className={cn(styles.spineLink, faceOut.has(book.id) && styles.faceOut)}
-                    aria-label={`${book.title}, ${book.authors[0] ?? ''}${entry.rating ? `, 별점 ${entry.rating}점` : ''}`}
-                    title={book.title}
-                  >
-                    {faceOut.has(book.id) ? <BookCover book={book} size="fluid" /> : <BookSpine book={book} />}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ))}
+      <div className={styles.lookRow}>
+        <Tabs<ShelfLook>
+          label="책꽂이 모양"
+          variant="underline"
+          className={styles.lookTabs}
+          value={look}
+          onChange={changeLook}
+          controls="shelf-books"
+          items={[
+            { value: 'spine', label: '책등' },
+            { value: 'cover', label: '표지' },
+          ]}
+        />
+      </div>
+      <div id="shelf-books" className={styles.groups}>
+        {years.map(([y, list]) => (
+          <section key={y} aria-label={`${y}년 책꽂이`}>
+            <h3 className={styles.groupTitle}>
+              {y}년 <span>{list.length}권</span>
+            </h3>
+            <div className={styles.bookcase}>
+              <ul
+                role="list"
+                className={look === 'cover' ? styles.coverShelf : styles.shelf}
+                style={look === 'spine' ? ({ '--spine-max': `${SPINE_MAX_HEIGHT}px` } as CSSProperties) : undefined}
+              >
+                {list.map(({ book, entry }) => (
+                  <li key={book.id} className={look === 'cover' ? styles.coverSlot : styles.slot}>
+                    <Link
+                      to={paths.book(book.id)}
+                      className={cn(styles.spineLink, look === 'cover' && styles.coverLink)}
+                      aria-label={`${book.title}, ${book.authors[0] ?? ''}${entry.rating ? `, 별점 ${entry.rating}점` : ''}`}
+                      title={book.title}
+                    >
+                      {look === 'cover' ? <BookCover book={book} size="fluid" /> : <BookSpine book={book} />}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

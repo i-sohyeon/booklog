@@ -207,12 +207,52 @@
   }
 }
 // 표지가 앞을 보게 세운 책: 책등보다 조금 낮게, 양옆에 살짝 여유
-.faceOut {
-  width: 108px;
-  margin-inline: var(--space-1);
-  @include up('md') {
-    width: 120px;
+// 책등 / 표지 고르기
+.lookRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(var(--space-8) * -1 + var(--space-2));
+}
+.lookRow {
+  margin-top: calc(var(--space-4) * -1);
+}
+// 하위 탭: 위 보기 방식(캘린더 · 리스트 · 책꽂이)보다 한 단계 작게 — 밑줄만, 바닥선 없음
+.lookTabs {
+  gap: var(--space-1);
+  border-bottom: 0;
+  button {
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: var(--space-2);
+    font-size: var(--text-caption);
+    &::after {
+      left: var(--space-2) !important;
+      right: var(--space-2) !important;
+    }
   }
+}
+// 표지만: 스티커판처럼 작은 표지를 촘촘하게 (320px 5칸 · 390px 6칸 · 태블릿 이상 더 많이)
+.coverShelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @include up('md') {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+}
+.coverSlot {
+  min-width: 0;
+}
+// 스티커 가장자리: 흰 테두리 + 살짝 그림자
+.coverLink {
+  width: 100%;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
 }
 
 // ---- 캘린더 ----
