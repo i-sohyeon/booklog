@@ -207,12 +207,50 @@
   }
 }
 // 표지가 앞을 보게 세운 책: 책등보다 조금 낮게, 양옆에 살짝 여유
-.faceOut {
-  width: 108px;
-  margin-inline: var(--space-1);
+// 책등 / 표지 고르기
+.lookRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(var(--space-8) * -1 + var(--space-2));
+}
+.lookTabs {
+  width: 152px;
+}
+// 표지만: 3칸(태블릿 이상 4칸), 줄마다 아래에 선반
+.coverShelf {
+  --plank: 10px;
+  --gap: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  column-gap: var(--gap);
+  row-gap: calc(var(--space-6) + var(--plank));
+  margin: 0;
+  padding: 0 0 var(--plank);
+  list-style: none;
   @include up('md') {
-    width: 120px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+.coverSlot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  // 선반: 칸 사이 간격까지 이어서 한 줄로 보이게
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(var(--gap) / -2 - 1px);
+    right: calc(var(--gap) / -2 - 1px);
+    height: var(--plank);
+    background: linear-gradient(to bottom, var(--color-surface-muted-hover), var(--color-surface-muted));
+    pointer-events: none;
+  }
+}
+.coverLink {
+  width: 100%;
 }
 
 // ---- 캘린더 ----
