@@ -41,7 +41,7 @@ export function DiscoverPage() {
 
   return (
     <Page>
-      <PageHeader title="발견" description="모두에게 같은 이번 주 책 이야기" />
+      <PageHeader title="발견" />
       <form
         role="search"
         className={styles.search}
@@ -104,7 +104,7 @@ function Browse() {
 
   return (
     <>
-      <section className={styles.section} aria-labelledby="chart-title">
+      <section className={`${styles.section} ${styles.first}`} aria-labelledby="chart-title">
         <SectionHeader
           id="chart-title"
           title="베스트셀러"
@@ -122,14 +122,14 @@ function Browse() {
         />
         <div id="chart-panel" role="tabpanel" className={styles.chart}>
           {chart.status === 'success' ? (
-            chart.data.rows.map((r) => <BookRow key={r.book.id} book={r.book} rank={r.rank} change={r.change} />)
+            chart.data.rows.map((r) => <BookRow key={r.book.id} book={r.book} rank={r.rank} change={r.change} compact />)
           ) : chart.status === 'error' ? (
             <ErrorState onRetry={chart.retry} />
           ) : (
             <LoadingRegion label="베스트셀러 불러오는 중">
               {Array.from({ length: 4 }, (_, i) => (
                 <div key={i} className={styles.skelRow}>
-                  <Skeleton variant="cover" width={56} />
+                  <Skeleton variant="cover" width={40} />
                   <div>
                     <Skeleton variant="text" width="60%" />
                     <Skeleton variant="text" width="30%" />
