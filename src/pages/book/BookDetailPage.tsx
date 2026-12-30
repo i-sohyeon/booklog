@@ -4,9 +4,8 @@ import { ArrowLeft, BookCheck, BookMarked, BookOpen, ChevronRight, Globe, ListPl
 import type { Book, LibraryEntry, ReadingStatus } from '@/types/book';
 import { READING_STATUS_LABEL, RECORD_FIELD_LABEL } from '@/types/book';
 import { useLibraryStore } from '@/store/libraryStore';
-import { ratingSummary } from '@/store/selectors';
 import { useAsync } from '@/hooks/useAsync';
-import { useReviews } from '@/hooks/useSocial';
+import { useBookRatingSummary, useReviews } from '@/hooks/useSocial';
 import { bookSearchService } from '@/services/bookSearch';
 import { formatDate } from '@/lib/date';
 import { paths } from '@/routes/paths';
@@ -102,10 +101,12 @@ function BookDetail({ book }: { book: Book }) {
   const [visOpen, setVisOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
-  const summary = ratingSummary(book.id, entry?.status === 'done' ? entry.rating : undefined);
+  const { summary, isSample: ratingIsSample } = useBookRatingSummary(book.id, entry?.status === 'done' ? entry.rating : undefined);
   const reviews = useMemo(() => {
-    const list = allReviews.filter((r) => r.bookId === book.id && !r.isMine);
-    return sort === 'likes' ? list.sort((a, b) => b.likeCount - a.likeCount) : list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const list = allReviews.filter((r) => r.bookId === book.id);
+    const sorted = sort === 'likes' ? list.sort((a, b) => b.likeCount - a.likeCount) : list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    // 내 후기는 맨 위에
+    return [...sorted.filter((r) => r.isMine), ...sorted.filter((r) => !r.isMine)];
   }, [allReviews, book.id, sort]);
 
   const chooseStatus = (status: ReadingStatus) => {
@@ -225,7 +226,7 @@ function BookDetail({ book }: { book: Book }) {
 
         <section className={styles.section} aria-labelledby="ratings">
           <h2 id="ratings" className={styles.h2}>
-            평점 <Badge tone="outline">샘플</Badge>
+            평점 {ratingIsSample && <Badge tone="outline">샘플</Badge>}
           </h2>
           {summary.count > 0 ? <RatingDistribution summary={summary} /> : <p className={styles.muted}>아직 평가가 없어요.</p>}
         </section>

@@ -56,8 +56,20 @@ export function readingProfile(done: ShelfItem[]): ReadingProfile {
   };
 }
 
+/** 별점 목록 → 평균 · 인원 · 0.5점 단위 분포 */
+export function summarizeRatings(ratings: number[]): RatingSummary {
+  const distribution = Array<number>(10).fill(0);
+  for (const r of ratings) {
+    const i = Math.round(r * 2) - 1;
+    if (i >= 0 && i < 10) distribution[i]! += 1;
+  }
+  const n = distribution.reduce((a, b) => a + b, 0);
+  const sum = distribution.reduce((a, c, i) => a + c * ((i + 1) / 2), 0);
+  return { average: n ? sum / n : 0, count: n, distribution };
+}
+
 /**
- * [SAMPLE] 책별 평점 분포.
+ * [SAMPLE] 책별 평점 분포 — 샘플 데이터 모드에서만 씁니다.
  * 샘플 기준값(평균·인원)으로 분포를 만들고, 내 별점이 있으면 한 표를 더합니다.
  */
 export function ratingSummary(bookId: string, myRating?: number): RatingSummary {
