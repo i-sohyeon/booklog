@@ -13,7 +13,8 @@ interface ReviewCardProps {
   review: ReviewView;
   /** 책 정보(표지·제목) 함께 표시 */
   showBook?: boolean;
-  variant?: 'card' | 'row';
+  /** mine: 마이 '내 후기' — 작성자 줄 대신 책을 맨 위에, 아래 책 줄 · 구분선 없음(카드 높이 축소) */
+  variant?: 'card' | 'row' | 'mine';
 }
 
 /** 한 줄 평 카드: 프로필 · 별점 · 한 줄 평 · 공감 */
@@ -29,6 +30,36 @@ export function ReviewCard({ review, showBook = true, variant = 'card' }: Review
         <span>{book.title}</span>
       </Link>
     ) : undefined;
+
+  if (variant === 'mine') {
+    return (
+      <Card
+        className={styles.compact}
+        header={
+          book ? (
+            <Link to={paths.book(book.id)} className={styles.mineBook}>
+              <BookCover book={book} size="xs" />
+              <span className={styles.who}>
+                <strong>{book.title}</strong>
+                <span>{formatRelative(review.createdAt)}</span>
+              </span>
+            </Link>
+          ) : (
+            <span className={styles.who}>
+              <span>{formatRelative(review.createdAt)}</span>
+            </span>
+          )
+        }
+        headerAside={<StarRating value={review.rating} size="sm" />}
+      >
+        {review.oneLiner && (
+          <Spoiler active={review.spoiler}>
+            <p className={cn(styles.line, styles.lineCompact)}>{review.oneLiner}</p>
+          </Spoiler>
+        )}
+      </Card>
+    );
+  }
 
   return (
     <Card
