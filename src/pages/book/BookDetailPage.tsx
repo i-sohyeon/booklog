@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, BookCheck, BookMarked, BookOpen, ChevronRight, Globe, ListPlus, Lock, PenLine, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookCheck, BookMarked, BookOpen, ChevronRight, Globe, ListPlus, Lock, PenLine, Star, Trash2 } from 'lucide-react';
 import type { Book, LibraryEntry, ReadingStatus } from '@/types/book';
 import { READING_STATUS_LABEL, RECORD_FIELD_LABEL } from '@/types/book';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -140,6 +140,13 @@ function BookDetail({ book }: { book: Book }) {
             <p className={styles.pub}>
               {book.publisher} · {book.publishedAt.slice(0, 4)}
             </p>
+            {summary.count > 0 && (
+              <a href="#ratings" className={styles.ratingLink} aria-label={`평점 ${summary.average.toFixed(1)}, ${summary.count}명 평가 — 평점 자세히 보기`}>
+                <Star aria-hidden />
+                <strong>{summary.average.toFixed(1)}</strong>
+                <span>({summary.count.toLocaleString()}명)</span>
+              </a>
+            )}
           </header>
 
           {/* ---- 내 상태: 읽고 싶어요 / 읽는 중 / 다 읽었어요 ---- */}

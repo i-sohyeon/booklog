@@ -15,10 +15,12 @@
   --tint: var(--tint-plum);
   display: flex;
   justify-content: center;
-  padding: calc(env(safe-area-inset-top) + 72px) var(--page-gutter) var(--space-10);
+  // 위: 뒤로 버튼(44px) 아래부터 · 아래: 24px — 첫 화면에 제목 · 평점 · 상태 버튼이 보이게 (#49)
+  padding: calc(env(safe-area-inset-top) + 60px) var(--page-gutter) var(--space-6);
   background: var(--tint);
   @include up('lg') {
-    padding-top: var(--space-16);
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-8);
   }
   &[data-tone='forest'] { --tint: var(--tint-forest); }
   &[data-tone='navy'] { --tint: var(--tint-navy); }
@@ -29,10 +31,10 @@
   &[data-tone='sea'] { --tint: var(--tint-sea); }
 }
 .cover {
-  width: 168px;
+  width: 120px; // 168 → 120 (원본 비율 유지, #49)
   box-shadow: var(--shadow-lg);
   @include up('md') {
-    width: 208px;
+    width: 160px;
   }
 }
 .body {
@@ -66,8 +68,36 @@
   color: var(--color-text-secondary);
 }
 .pub {
+  margin-top: calc(var(--space-1) * -1); // 저자 → 출판사는 한 묶음 (4px)
   font-size: var(--text-caption);
   color: var(--color-text-tertiary);
+}
+/* 평점 한 줄을 눌러 왔을 때 제목이 화면 끝에 붙지 않게 */
+#ratings {
+  scroll-margin-top: var(--space-6);
+}
+/* 제목 아래 평점 한 줄 — 누르면 평점 영역으로 (#49) */
+.ratingLink {
+  @include hit-area;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-label);
+  color: var(--color-text-secondary);
+  strong {
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+  }
+  svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--color-accent); // 별점과 같은 색
+    fill: currentColor;
+    stroke: none;
+  }
+  &:hover strong {
+    color: var(--color-text-brand);
+  }
 }
 .statusRow {
   display: grid;
