@@ -13,8 +13,12 @@
 .section {
   margin-top: var(--section-gap); // 24 / 32 (#42)
 }
-.chart {
+// 검색창 바로 아래 첫 섹션은 붙여서 순위가 첫 화면에 더 보이게 (#50)
+.first {
   margin-top: var(--space-4);
+}
+.chart {
+  margin-top: var(--space-2);
   max-width: var(--page-max-narrow);
 }
 .lists {

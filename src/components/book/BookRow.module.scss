@@ -7,6 +7,12 @@
     border-top: 1px solid var(--color-border);
   }
 }
+.compact {
+  padding-block: var(--space-2);
+  .link {
+    gap: var(--space-3);
+  }
+}
 .link {
   flex: 1;
   min-width: 0;
