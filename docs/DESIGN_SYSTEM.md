@@ -96,7 +96,7 @@
 - 말줄임한 글자는 상세 화면이나 `title` 속성으로 전체를 볼 수 있어야 해요
 
 ## 컴포넌트 (src/components/ui)
-Button / ButtonLink / IconButton · Card(헤더·본문·푸터) · BookCover(생성형 표지) · StarRating(표시/입력) · StatusBadge / Badge · Skeleton / LoadingRegion · EmptyState / ErrorState · Tabs(WAI-ARIA · underline / pill / segment, `bleed`) · Sheet(모바일 바텀시트/데스크톱 다이얼로그) · SearchField · SectionHeader · Avatar · Toast
+Button / ButtonLink / IconButton · Card(헤더·본문·푸터) · BookCover(생성형 표지) · StarRating(표시/입력) · StatusBadge / Badge · Skeleton / LoadingRegion · EmptyState / ErrorState · Tabs(WAI-ARIA · underline / pill / segment, `bleed`, 밑줄 탭은 한 가지 크기만 — 하위 탭도 같은 모양, 화면 전용 CSS로 따로 꾸미지 않음) · Sheet(모바일 바텀시트/데스크톱 다이얼로그) · SearchField · SectionHeader · Avatar · Toast
 
 ### 카드 (`Card`)
 후기·내 기록·릴레이 바통처럼 "누가/언제 → 내용 → 동작"이 있는 정보는 모두 공통 `Card`를 씁니다.
@@ -117,6 +117,8 @@ Button / ButtonLink / IconButton · Card(헤더·본문·푸터) · BookCover(�
 | 세그먼트 (`segment`) | 같은 자리에서 **화면 · 보기 방식**을 바꿀 때, 2~3개, 칸 너비 같음 | 커뮤니티 게시판 / 독서모임 / 릴레이, 서재 캘린더 / 리스트 / 책꽂이 |
 | 칩 (`pill`) | 목록을 **걸러 내거나 정렬할 때**, 개수가 많아 가로로 넘길 수 있음 | 서재 상태, 친구 책장, 발견 분야 · 영상 주제, 글 종류, 모임 모집 상태, 문장 책별, 후기 정렬 |
 | 밑줄 (`underline`) | 한 사람 · 한 방 안의 **내용 묶음**을 바꿀 때 | 마이 내 후기 / 리스트 / 참여 모임, 릴레이 방 보기 |
+
+밑줄 탭은 **한 가지 모양 · 크기만** 씁니다 (글자 14px · 높이 44px · 탭 사이 20px · 바닥선 + 고른 탭 글자 폭 밑줄 · 두 글자 탭도 누르는 영역 44px). 위 탭으로 고른 보기 안에서 모양만 한 번 더 바꾸는 하위 탭(예: 서재 책꽂이 안 책등 / 표지)도 같은 밑줄 탭을 쓰고, 화면 전용 CSS로 크기 · 간격을 바꾸지 않아요.
 
 한 화면에 같은 모양 탭을 두 줄 쌓지 않아요. 새 탭은 위 셋 중 하나만 씁니다. 현재 화면 9곳의 탭은 모두 이 기준에 맞아요 (2026-12 점검) — 겉모양 3종은 유지하고, 기준을 벗어나는 새 사용을 막는 것이 목적입니다.
 
