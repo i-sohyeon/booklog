@@ -151,11 +151,14 @@
   gap: var(--space-2);
   margin-inline: calc(var(--page-gutter) * -1);
   padding-inline: var(--page-gutter);
+  // 가로 스크롤이 위아래를 잘라도 44px 누르는 영역이 살도록 5px 여유 (보이는 위치는 그대로)
+  padding-block: 5px;
+  margin-block: -5px;
   overflow-x: auto;
   @include hide-scrollbar;
 }
 .select {
-  position: relative;
+  @include hit-area;
   flex-shrink: 0;
   select {
     height: 34px;
@@ -170,6 +173,12 @@
     color: var(--color-text);
     cursor: pointer;
   }
+}
+// 별점을 고른 상태: 고른 태그 칩과 같은 모양 (채운 색 + 흰 글자 · 흰 화살표)
+.selectOn select {
+  background: var(--color-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  box-shadow: none;
+  color: var(--color-on-primary);
 }
 .tagRow {
   display: flex;
@@ -214,17 +223,32 @@
   }
 }
 .resultCount {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   font-size: var(--text-caption);
   color: var(--color-text-tertiary);
+  white-space: nowrap;
 }
+// 필터 지우기: 필터 줄 안의 작은 칩
 .clear {
+  @include hit-area;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
   font-size: var(--text-caption);
-  color: var(--color-text-brand);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: var(--font-bold);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+  &:hover {
+    color: var(--color-text);
+  }
 }
 .viewTabs {
   width: 228px;
