@@ -12,13 +12,15 @@ interface EmptyStateProps {
   action?: ReactNode;
   compact?: boolean;
   className?: string;
+  /** 화면 전체가 이 상태일 때 제목을 화면 제목(h1)으로 (#61) */
+  titleAs?: 'p' | 'h1' | 'h2';
 }
 
-export function EmptyState({ title, description, visual, action, compact, className }: EmptyStateProps) {
+export function EmptyState({ title, description, visual, action, compact, className, titleAs: Title = 'p' }: EmptyStateProps) {
   return (
     <div className={cn(styles.state, compact && styles.compact, className)}>
       {visual ?? <ShelfIllustration />}
-      <p className={styles.title}>{title}</p>
+      <Title className={styles.title}>{title}</Title>
       {description && <p className={styles.desc}>{description}</p>}
       {action && <div className={styles.action}>{action}</div>}
     </div>
