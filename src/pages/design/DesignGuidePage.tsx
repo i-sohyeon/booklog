@@ -560,7 +560,7 @@ function ComponentSection() {
           </div>
         </Demo>
 
-        <Demo name="Tabs" use="보기 전환. underline / segment / pill." wide>
+        <Demo name="Tabs" use="보기 전환. underline / segment / pill. 밑줄 탭은 한 가지 크기만 씀 (하위 탭도 같은 모양)." wide>
           <div className={styles.stack}>
             <Tabs
               label="서재 상태"
