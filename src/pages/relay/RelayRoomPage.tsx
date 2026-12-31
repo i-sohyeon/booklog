@@ -21,7 +21,7 @@ import { useCloudStore } from '@/store/cloudStore';
 import { useAuthGate } from '@/store/loginGate';
 import { GuestScreen } from '@/components/auth/LoginPrompt';
 import { Page, PageHeader } from '@/components/layout/Page';
-import { Avatar, BookCover, Button, EmptyState, IconButton, SegmentedControl, Sheet, Skeleton, Tabs, TextArea, TextField, useToast, Card } from '@/components/ui';
+import { Avatar, BookCover, Button, EmptyState, IconButton, SegmentedControl, Sheet, LoadingRegion, Skeleton, Tabs, TextArea, TextField, useToast, Card } from '@/components/ui';
 import { formatRelative } from '@/lib/date';
 import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
@@ -181,7 +181,9 @@ function RelayRoom() {
     return (
       <Page narrow>
         <PageHeader back title="릴레이" />
-        <Skeleton height={140} radius="var(--radius-lg)" />
+        <LoadingRegion label="릴레이 불러오는 중">
+          <Skeleton height={140} radius="var(--radius-lg)" />
+        </LoadingRegion>
       </Page>
     );
   if (state === 'missing' || !relay)
@@ -947,7 +949,7 @@ function Glossary({ relay, me, heading }: { relay: RelayDetail; me: string | nul
       </div>
 
       {terms.length === 0 ? (
-        <p className={styles.glossaryEmpty}>아직 용어가 없어요. 처음 본 용어 하나로 시작해 볼까요?</p>
+        <EmptyState compact icon={<BookA aria-hidden />} title="아직 용어가 없어요" description="처음 본 용어 하나로 시작해 볼까요?" />
       ) : (
         <dl className={styles.terms}>
           {terms.map((t) => {

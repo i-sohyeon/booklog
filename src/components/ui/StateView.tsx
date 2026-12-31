@@ -1,14 +1,22 @@
 import type { ReactNode } from 'react';
-import { CloudOff } from 'lucide-react';
+import { BookOpen, CloudOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Button } from './Button';
 import styles from './StateView.module.scss';
 
+/**
+ * 빈 상태 (#60 공통 규칙)
+ * - 화면 전체 (기본): 책장 일러스트 + 큰 제목 — 찾을 수 없음 · 화면 전체가 비었을 때
+ * - 목록 안 (compact): 테두리 카드 + 동그라미 아이콘 + 제목 · 설명 · 버튼(sm) — 화면 안 한 목록이 비었을 때
+ *   버튼: 새로 만들기는 primary, 다른 곳으로 이동 · 필터 해제는 outline
+ */
 interface EmptyStateProps {
   title: string;
   description?: ReactNode;
-  /** 일러스트 대신 쓰이는 아이콘/표지 장식 */
+  /** 화면 전체 상태에서 일러스트 대신 쓰는 장식 */
   visual?: ReactNode;
+  /** 목록 안(compact) 상태의 아이콘 (lucide, 기본 BookOpen) */
+  icon?: ReactNode;
   action?: ReactNode;
   compact?: boolean;
   className?: string;
@@ -16,10 +24,10 @@ interface EmptyStateProps {
   titleAs?: 'p' | 'h1' | 'h2';
 }
 
-export function EmptyState({ title, description, visual, action, compact, className, titleAs: Title = 'p' }: EmptyStateProps) {
+export function EmptyState({ title, description, visual, icon, action, compact, className, titleAs: Title = 'p' }: EmptyStateProps) {
   return (
     <div className={cn(styles.state, compact && styles.compact, className)}>
-      {visual ?? <ShelfIllustration />}
+      {compact ? <span className={styles.iconWrap}>{icon ?? <BookOpen aria-hidden />}</span> : (visual ?? <ShelfIllustration />)}
       <Title className={styles.title}>{title}</Title>
       {description && <p className={styles.desc}>{description}</p>}
       {action && <div className={styles.action}>{action}</div>}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Plus, Trash2, X } from 'lucide-react';
+import { ListPlus, Plus, Trash2, X } from 'lucide-react';
 import { useSocialStore } from '@/store/socialStore';
 import { useBookLookup, useLists, useMemberLookup } from '@/hooks/useSocial';
 import { useBookSearch } from '@/services/bookSearch';
@@ -56,7 +56,7 @@ export function ListDetailPage() {
       </div>
 
       {books.length === 0 ? (
-        <EmptyState compact title="아직 담긴 책이 없어요" description={list.isMine ? '책 추가를 눌러 리스트를 채워보세요.' : undefined} />
+        <EmptyState compact icon={<ListPlus aria-hidden />} title="아직 담긴 책이 없어요" description={list.isMine ? '책 추가를 눌러 리스트를 채워보세요.' : undefined} />
       ) : (
         <ol className={styles.books}>
           {books.map((b, i) => (

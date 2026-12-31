@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Lock, Plus, Quote as QuoteIcon, Star, X } from 'lucide-react';
+import { BookOpen, Bookmark, CalendarDays, ChevronLeft, ChevronRight, Lock, Plus, Quote as QuoteIcon, SearchX, Star, X } from 'lucide-react';
 import type { ReadingStatus } from '@/types/book';
 import { READING_STATUS_LABEL } from '@/types/book';
 import type { ShelfItem } from '@/store/selectors';
@@ -186,7 +186,7 @@ function Finished({
         title="아직 다 읽은 책이 없어요"
         description="다 읽은 책에 별점을 남기면 캘린더에 표지가 쌓여요."
         action={
-          <Button leadingIcon={<Plus aria-hidden />} onClick={() => start()}>
+          <Button size="sm" leadingIcon={<Plus aria-hidden />} onClick={() => start()}>
             첫 책 기록하기
           </Button>
         }
@@ -244,7 +244,7 @@ function Finished({
 
       <div id="finished-view" role="tabpanel" aria-label={VIEW_LABEL[view]}>
         {items.length === 0 ? (
-          <EmptyState compact title="조건에 맞는 책이 없어요" action={<Button variant="outline" onClick={() => onFilter({ tag: null, rating: null })}>필터 지우기</Button>} />
+          <EmptyState compact icon={<SearchX aria-hidden />} title="조건에 맞는 책이 없어요" action={<Button size="sm" variant="outline" onClick={() => onFilter({ tag: null, rating: null })}>필터 지우기</Button>} />
         ) : view === 'calendar' ? (
           <CalendarView items={items} />
         ) : view === 'list' ? (
@@ -349,7 +349,7 @@ function CalendarView({ items }: { items: ShelfItem[] }) {
 
       <div className={styles.calList}>
         <p className={styles.calListTitle}>{selected ? `${m}월 ${Number(selected.slice(8))}일에 다 읽은 책` : `${m}월에 다 읽은 책`}</p>
-        {shown.length === 0 ? <p className={styles.muted}>이 달에는 완독 기록이 없어요.</p> : <RecordRows items={shown} />}
+        {shown.length === 0 ? <EmptyState compact icon={<CalendarDays aria-hidden />} title="이 달에는 완독 기록이 없어요" /> : <RecordRows items={shown} />}
       </div>
     </div>
   );
@@ -515,7 +515,12 @@ function CoverShelf({ items, status }: { items: ShelfItem[]; status: ReadingStat
         compact
         title={status === 'reading' ? '읽는 중인 책이 없어요' : '읽고 싶은 책이 없어요'}
         description="발견에서 마음에 드는 책을 찾아 담아보세요."
-        action={<ButtonLink to={paths.discover}>책 둘러보기</ButtonLink>}
+        icon={status === 'reading' ? <BookOpen aria-hidden /> : <Bookmark aria-hidden />}
+        action={
+          <ButtonLink to={paths.discover} size="sm" variant="outline">
+            책 둘러보기
+          </ButtonLink>
+        }
       />
     );
   return (

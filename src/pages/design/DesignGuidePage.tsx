@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import {
-  ArrowDown, ArrowLeft, ArrowUp, BookCheck, BookMarked, BookOpen, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, Clock,
-  CloudDownload, CloudOff, CloudUpload, Compass, EyeOff, FlaskConical, Heart, Home, Info, KeyRound, Library, ListPlus, Lock, LogIn,
-  LogOut, MailCheck, MapPin, MessageCircle, MessagesSquare, Minus, PenLine, Pencil, Plus, Quote, RotateCcw, Search, Send, Settings,
-  Star, Trash2, UserRound, Users, Video, X, type LucideIcon,
-} from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, BookCheck, BookMarked, BookOpen, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, Clock, CloudDownload, CloudOff, CloudUpload, Compass, EyeOff, FlaskConical, Heart, Home, Info, KeyRound, Library, ListPlus, Lock, LogIn, LogOut, MailCheck, MapPin, MessageCircle, MessagesSquare, Minus, PenLine, Pencil, Plus, Quote, RotateCcw, Search, Send, Settings, Star, Trash2, UserRound, Users, Video, X, type LucideIcon } from 'lucide-react';
 import {
   Avatar, Badge, BookCover, Button, ButtonLink, Card, EmptyState, ErrorState, IconButton, LikeButton, LoadingRegion, RatingValue, SearchField,
   SectionHeader, SegmentedControl, Sheet, Skeleton, Spoiler, StarRating, StatusBadge, Switch, Tabs, TextArea, TextField,
@@ -636,8 +631,8 @@ function ComponentSection() {
           </LoadingRegion>
         </Demo>
 
-        <Demo name="EmptyState" use="무엇이 없는지 + 어떻게 채우는지.">
-          <EmptyState compact title="참여 중인 모임이 없어요" description="마음에 드는 모임에 참여하거나 직접 만들어 보세요." action={<Button size="sm">모임 만들기</Button>} />
+        <Demo name="EmptyState" use="무엇이 없는지 + 어떻게 채우는지. 목록 안은 compact(테두리 카드 · 동그라미 아이콘 · 버튼 sm), 화면 전체는 기본(일러스트 · 큰 제목). 버튼: 새로 만들기 primary, 이동 · 필터 해제 outline.">
+          <EmptyState compact icon={<Users aria-hidden />} title="참여 중인 모임이 없어요" description="마음에 드는 모임에 참여하거나 직접 만들어 보세요." action={<Button size="sm">모임 만들기</Button>} />
         </Demo>
 
         <Demo name="ErrorState" use="실패하면 다음 행동을. 사과보다 다시 시도.">

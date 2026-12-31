@@ -5,8 +5,30 @@
   text-align: center;
   padding: var(--space-12) var(--space-6);
 }
+// 목록 안 빈 · 오류 상태: 테두리 카드, 한 단계 작은 글자 (홈 · 서재 · 마이 · 커뮤니티 등 같은 구성)
 .compact {
-  padding-block: var(--space-8);
+  padding: var(--space-8) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  .iconWrap {
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--space-3);
+    svg {
+      width: var(--icon-md);
+      height: var(--icon-md);
+    }
+  }
+  .title {
+    font-size: var(--text-body);
+  }
+  .desc {
+    margin-top: var(--space-1);
+  }
+  .action {
+    margin-top: var(--space-4);
+  }
 }
 .illust {
   margin-bottom: var(--space-5);

@@ -6,7 +6,7 @@ import { relayError, turnInfo, useRelayStore, type Relay } from '@/store/relaySt
 import { useAuthGate } from '@/store/loginGate';
 import { GuestScreen } from '@/components/auth/LoginPrompt';
 import { paths } from '@/routes/paths';
-import { Avatar, BookCover, Button, EmptyState, Skeleton, useToast } from '@/components/ui';
+import { Avatar, BookCover, Button, EmptyState, LoadingRegion, Skeleton, useToast } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import styles from './Relay.module.scss';
 
@@ -58,14 +58,16 @@ function RelaysInner() {
       </section>
 
       {status === 'loading' && (
-        <div className={styles.cards} aria-busy>
-          <Skeleton height={112} radius="var(--radius-lg)" />
-          <Skeleton height={112} radius="var(--radius-lg)" />
-        </div>
+        <LoadingRegion label="릴레이 불러오는 중">
+          <div className={styles.cards}>
+            <Skeleton height={112} radius="var(--radius-lg)" />
+            <Skeleton height={112} radius="var(--radius-lg)" />
+          </div>
+        </LoadingRegion>
       )}
       {status === 'error' && <p className={styles.error}>{error}</p>}
       {status === 'ready' && list.length === 0 && (
-        <EmptyState compact title="아직 참여한 릴레이가 없어요" description="릴레이를 만들어 친구에게 초대 링크를 보내 보세요." />
+        <EmptyState compact icon={<Repeat aria-hidden />} title="아직 참여한 릴레이가 없어요" description="릴레이를 만들어 친구에게 초대 링크를 보내 보세요." />
       )}
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`relay-${g.key}`} className={styles.group}>
