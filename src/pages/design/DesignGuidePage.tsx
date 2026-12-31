@@ -398,6 +398,7 @@ function ComponentSection() {
   const [tab, setTab] = useState('done');
   const [seg, setSeg] = useState('board');
   const [pill, setPill] = useState('open');
+  const [sub, setSub] = useState('spine');
   const [time, setTime] = useState('60');
   const [on, setOn] = useState(true);
   const [off, setOff] = useState(false);
@@ -560,7 +561,7 @@ function ComponentSection() {
           </div>
         </Demo>
 
-        <Demo name="Tabs" use="보기 전환. underline / segment / pill." wide>
+        <Demo name="Tabs" use="보기 전환. underline(기본 · 하위 sm) / segment / pill. 하위 탭은 위 탭과 같은 모양을 한 단계 작게: underline + size=sm (글자 13px · 높이 32px · 간격 20px, 누르는 영역 44px)." wide>
           <div className={styles.stack}>
             <Tabs
               label="서재 상태"
@@ -570,6 +571,16 @@ function ComponentSection() {
                 { value: 'done', label: '다 읽은 책', count: 24 },
                 { value: 'reading', label: '읽는 중', count: 3 },
                 { value: 'want', label: '읽고 싶어요', count: 11 },
+              ]}
+            />
+            <Tabs
+              label="책꽂이 모양 (하위 탭)"
+              size="sm"
+              value={sub}
+              onChange={setSub}
+              items={[
+                { value: 'spine', label: '책등' },
+                { value: 'cover', label: '표지' },
               ]}
             />
             <Tabs label="커뮤니티" variant="segment" value={seg} onChange={setSeg} items={[{ value: 'board', label: '게시판' }, { value: 'clubs', label: '독서모임' }]} />

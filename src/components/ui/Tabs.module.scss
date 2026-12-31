@@ -56,6 +56,21 @@
   }
 }
 
+// 하위 탭 (underline + sm): 같은 모양을 한 단계 작게 — 글자 13px, 높이 32px, 간격 20px
+// 보이는 높이는 32px, 누르는 영역은 44px (항목이 적어 가로 스크롤 없이 표시)
+// 탭 최소 26px + 간격 20px ≥ 44px → 이웃 탭과 누르는 영역이 겹치지 않음
+.underline.sm {
+  gap: var(--space-5);
+  overflow: visible;
+  .tab {
+    @include hit-area;
+    justify-content: center;
+    min-width: 26px;
+    height: 32px;
+    font-size: var(--text-caption);
+  }
+}
+
 .pill {
   gap: var(--space-2);
   // 칩은 36px 로 보이고 누르는 영역은 44px: 가로 스크롤 목록이 위아래를 자르지 않게 4px 여유

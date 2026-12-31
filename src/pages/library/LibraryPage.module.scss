@@ -303,30 +303,14 @@
   }
 }
 // 표지가 앞을 보게 세운 책: 책등보다 조금 낮게, 양옆에 살짝 여유
-// 책등 / 표지 고르기
+// 책등 / 표지 고르기: 공통 하위 탭(Tabs underline sm)을 오른쪽 끝에
 .lookRow {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: calc(var(--space-8) * -1 + var(--space-2));
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: calc(var(--space-6) * -1);
 }
-.lookRow {
-  margin-top: calc(var(--space-4) * -1);
-}
-// 하위 탭: 위 보기 방식(캘린더 · 리스트 · 책꽂이)보다 한 단계 작게 — 밑줄만, 바닥선 없음
-.lookTabs {
-  gap: var(--space-1);
-  border-bottom: 0;
-  button {
-    min-width: 44px;
-    justify-content: center;
-    padding-inline: var(--space-2);
-    font-size: var(--text-caption);
-    &::after {
-      left: var(--space-2) !important;
-      right: var(--space-2) !important;
-    }
-  }
-}
+
 // 표지만: 스티커판처럼 작은 표지를 촘촘하게 (320px 5칸 · 390px 6칸 · 태블릿 이상 더 많이)
 .coverShelf {
   display: grid;

@@ -462,7 +462,7 @@ function ShelfView({ items }: { items: ShelfItem[] }) {
         <Tabs<ShelfLook>
           label="책꽂이 모양"
           variant="underline"
-          className={styles.lookTabs}
+          size="sm"
           value={look}
           onChange={changeLook}
           controls="shelf-books"
