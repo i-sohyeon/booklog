@@ -45,6 +45,7 @@ export function RelayJoinPage() {
     <Page narrow>
       {error ? (
         <EmptyState
+          titleAs="h1"
           title="참여하지 못했어요"
           description={error}
           action={
@@ -55,6 +56,7 @@ export function RelayJoinPage() {
         />
       ) : (
         <div className={styles.joining} aria-busy>
+          <h1 className="sr-only">릴레이 참여</h1>
           <Skeleton height={20} width="60%" />
           <p className={styles.muted}>릴레이에 들어가는 중이에요…</p>
         </div>
