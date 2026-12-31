@@ -38,6 +38,8 @@ export function ClubsPanel() {
         />
       </div>
       <div id="club-list" role="tabpanel" aria-label="모임 목록" className={styles.list}>
+        {/* 모임 카드 제목(h3) 앞 단계 (#55) */}
+        <h2 className="sr-only">{filter === 'mine' ? '참여 중인 모임' : '모집 중인 모임'}</h2>
         {items.length === 0 ? (
           <EmptyState compact title="참여 중인 모임이 없어요" description="마음에 드는 모임에 참여하거나 직접 만들어 보세요." action={<ButtonLink to={paths.clubNew}>모임 만들기</ButtonLink>} />
         ) : (
