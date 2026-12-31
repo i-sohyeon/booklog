@@ -7,7 +7,7 @@ import styles from './StateView.module.scss';
 /**
  * 빈 상태 (#60 공통 규칙)
  * - 화면 전체 (기본): 책장 일러스트 + 큰 제목 — 찾을 수 없음 · 화면 전체가 비었을 때
- * - 목록 안 (compact): 테두리 카드 + 동그라미 아이콘 + 제목 · 설명 · 버튼(sm) — 화면 안 한 목록이 비었을 때
+ * - 목록 안 (compact): 카드 없이 동그라미 아이콘 + 제목 · 설명 · 버튼(sm) — 화면 안 한 목록이 비었을 때
  *   버튼: 새로 만들기는 primary, 다른 곳으로 이동 · 필터 해제는 outline
  */
 interface EmptyStateProps {
