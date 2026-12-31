@@ -44,7 +44,11 @@ export function PostDetailPage() {
       <PageHeader
         back
         title="이야기"
-        actions={
+      />
+      <PostCard
+        post={post}
+        linked={false}
+        headAction={
           post.isMine && (
             <IconButton label="글 삭제" onClick={() => setConfirm(true)}>
               <Trash2 />
@@ -52,7 +56,6 @@ export function PostDetailPage() {
           )
         }
       />
-      <PostCard post={post} linked={false} />
 
       <section className={styles.comments} aria-labelledby="comments-title">
         <h2 id="comments-title" className={styles.h2}>
