@@ -50,7 +50,7 @@ export function PostDetailPage() {
         linked={false}
         headAction={
           post.isMine && (
-            <IconButton label="글 삭제" onClick={() => setConfirm(true)}>
+            <IconButton label="글 삭제" size="sm" onClick={() => setConfirm(true)}>
               <Trash2 />
             </IconButton>
           )

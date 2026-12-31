@@ -109,5 +109,5 @@
 .headAction {
   flex-shrink: 0;
   margin-left: auto;
-  color: var(--color-text-tertiary);
+  margin-right: -10px; // 아이콘 오른쪽 끝을 본문 끝에 맞춤 (버튼 36px · 아이콘 16px)
 }
