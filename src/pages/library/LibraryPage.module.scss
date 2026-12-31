@@ -5,28 +5,70 @@
 
 // ---- 올해 결산 ----
 .summary {
+  // 모바일: 제목 한 줄, 숫자 · 작은 표지 한 줄, 취향 2줄로 촘촘하게 (#56). 태블릿 이상은 넉넉하게
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-5);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title title'
+    'stats covers'
+    'taste taste';
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-xl);
   background: var(--color-surface-brand);
   color: var(--color-on-brand);
   @include up('md') {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'covers' 'stats' 'taste';
+    gap: var(--space-4);
     padding: var(--space-8);
   }
 }
 .summaryTitle {
-  font-size: var(--text-title-3);
+  grid-area: title;
+  font-size: var(--text-body-lg);
+  @include up('md') {
+    font-size: var(--text-title-3);
+  }
 }
+// 모바일: 표지 4권을 겹쳐 작게 (장식)
 .summaryCovers {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--space-2);
-  max-width: 420px;
+  grid-area: covers;
+  display: flex;
+  > * {
+    width: 26px;
+    flex-shrink: 0;
+    & + * {
+      margin-left: -8px;
+    }
+    &:nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @include up('md') {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--space-2);
+    max-width: 420px;
+    > * {
+      width: auto;
+      & + * {
+        margin-left: 0;
+      }
+      &:nth-child(n + 5) {
+        display: block;
+      }
+    }
+  }
 }
 .summaryStats {
+  grid-area: stats;
   display: flex;
-  gap: var(--space-8);
+  gap: var(--space-6);
+  @include up('md') {
+    gap: var(--space-8);
+  }
   dt {
     font-size: var(--text-caption);
     color: var(--color-on-brand-subtle);
@@ -35,37 +77,61 @@
     display: flex;
     align-items: baseline;
     gap: 2px;
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: var(--font-bold);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    @include up('md') {
+      font-size: 2rem;
+    }
     small {
-      font-size: var(--text-body);
+      font-size: var(--text-label);
+      @include up('md') {
+        font-size: var(--text-body);
+      }
     }
   }
 }
 .star {
   align-self: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   margin-right: 4px;
   fill: var(--color-accent);
   color: var(--color-accent);
+  @include up('md') {
+    width: 22px;
+    height: 22px;
+  }
 }
 .summaryTaste {
-  display: grid;
-  gap: var(--space-2);
-  padding-top: var(--space-4);
+  grid-area: taste;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider-on-brand);
+  @include up('md') {
+    display: grid;
+    margin-top: 0;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+  }
   div {
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-2);
     font-size: var(--text-caption);
+    @include up('md') {
+      gap: var(--space-3);
+    }
   }
   dt {
     flex-shrink: 0;
-    width: 6.5em;
     color: var(--color-on-brand-subtle);
+    @include up('md') {
+      width: 6.5em;
+    }
   }
   dd {
     min-width: 0;
@@ -74,7 +140,10 @@
 
 // ---- 상태·필터 ----
 .statusTabs {
-  margin-block: var(--space-8) var(--space-4);
+  margin-block: var(--space-5) var(--space-3);
+  @include up('md') {
+    margin-block: var(--space-8) var(--space-4);
+  }
 }
 .filterRow {
   display: flex;
@@ -139,7 +208,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-block: var(--space-5) var(--space-4);
+  margin-block: var(--space-3) var(--space-2);
+  @include up('md') {
+    margin-block: var(--space-5) var(--space-4);
+  }
 }
 .resultCount {
   display: flex;
@@ -259,7 +331,10 @@
 .calendar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
+  @include up('md') {
+    gap: var(--space-4);
+  }
 }
 .calHead {
   display: flex;
@@ -520,5 +595,13 @@
   color: var(--color-text-secondary);
   &:hover {
     color: var(--color-text);
+  }
+}
+
+// 모바일에서는 숨기는 말 (예: '많이 읽은' 장르 → 장르)
+.wide {
+  display: none;
+  @include up('md') {
+    display: inline;
   }
 }
