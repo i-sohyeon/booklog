@@ -5,8 +5,27 @@
   text-align: center;
   padding: var(--space-12) var(--space-6);
 }
+// 목록 안 빈 · 오류 상태: 카드로 감싸지 않고 바탕 위에 — 동그라미 아이콘 · 한 단계 작은 글자
 .compact {
-  padding-block: var(--space-8);
+  padding: var(--space-6) var(--space-5);
+  .iconWrap {
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--space-3);
+    svg {
+      width: var(--icon-md);
+      height: var(--icon-md);
+    }
+  }
+  .title {
+    font-size: var(--text-body);
+  }
+  .desc {
+    margin-top: var(--space-1);
+  }
+  .action {
+    margin-top: var(--space-4);
+  }
 }
 .illust {
   margin-bottom: var(--space-5);

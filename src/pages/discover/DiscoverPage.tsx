@@ -124,7 +124,7 @@ function Browse() {
           {chart.status === 'success' ? (
             chart.data.rows.map((r) => <BookRow key={r.book.id} book={r.book} rank={r.rank} change={r.change} compact />)
           ) : chart.status === 'error' ? (
-            <ErrorState onRetry={chart.retry} />
+            <ErrorState compact onRetry={chart.retry} />
           ) : (
             <LoadingRegion label="베스트셀러 불러오는 중">
               {Array.from({ length: 4 }, (_, i) => (

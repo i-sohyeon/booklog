@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/ui/StateView';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { BookMarked, BookOpen, CalendarDays, Check, Users, Video } from 'lucide-react';
@@ -137,14 +138,17 @@ function ReadingNow() {
     <section className={styles.section} aria-labelledby="reading-title">
       <SectionHeader id="reading-title" title="읽는 중" more={reading.length ? { to: paths.library, label: '서재' } : undefined} />
       {reading.length === 0 ? (
-        <div className={styles.emptyCard}>
-          <BookOpen aria-hidden className={styles.emptyIcon} />
-          <p className={styles.emptyTitle}>지금 읽고 있는 책이 없어요</p>
-          <p className={styles.muted}>읽기 시작한 책을 담아두면 여기에서 바로 볼 수 있어요.</p>
-          <Button size="sm" variant="outline" onClick={() => start()}>
-            책 담기
-          </Button>
-        </div>
+        <EmptyState
+          compact
+          icon={<BookOpen aria-hidden />}
+          title="지금 읽고 있는 책이 없어요"
+          description="읽기 시작한 책을 담아두면 여기에서 바로 볼 수 있어요."
+          action={
+            <Button size="sm" onClick={() => start()}>
+              책 담기
+            </Button>
+          }
+        />
       ) : (
       <ul role="list" className={styles.rail}>
         {reading.map(({ book }) => (
@@ -176,22 +180,25 @@ function FriendsFinished() {
     <section className={styles.section} aria-labelledby="friends-title">
       <SectionHeader id="friends-title" title="친구들이 다 읽은 책" />
       {feed.length === 0 ? (
-        <div className={styles.emptyCard}>
-          <Users aria-hidden className={styles.emptyIcon} />
-          <p className={styles.emptyTitle}>{following.length ? '아직 친구의 완독 소식이 없어요' : '아직 팔로우한 친구가 없어요'}</p>
-          <p className={styles.muted}>
-            {following.length
+        <EmptyState
+          compact
+          icon={<Users aria-hidden />}
+          title={following.length ? '아직 친구의 완독 소식이 없어요' : '아직 팔로우한 친구가 없어요'}
+          description={
+            following.length
               ? '친구가 다 읽은 책에 별점을 공개하면 여기에 보여요.'
               : signedIn
                 ? '친구를 팔로우하면, 친구가 공개한 별점과 한 줄 평이 여기에 보여요.'
-                : '로그인하고 친구를 팔로우하면 친구의 완독 소식이 여기에 보여요.'}
-          </p>
-          {!following.length && (
-            <ButtonLink to={signedIn ? `${paths.me}?people=find` : paths.login} size="sm" variant="outline">
-              {signedIn ? '친구 찾기' : '로그인'}
-            </ButtonLink>
-          )}
-        </div>
+                : '로그인하고 친구를 팔로우하면 친구의 완독 소식이 여기에 보여요.'
+          }
+          action={
+            !following.length && (
+              <ButtonLink to={signedIn ? `${paths.me}?people=find` : paths.login} size="sm" variant="outline">
+                {signedIn ? '친구 찾기' : '로그인'}
+              </ButtonLink>
+            )
+          }
+        />
       ) : (
         <ul role="list" className={styles.feed}>
           {feed.map((r) => {
@@ -253,14 +260,17 @@ function MyClubSchedule() {
     <section className={styles.section} aria-labelledby="club-title">
       <SectionHeader id="club-title" title="내 독서모임 일정" more={{ to: paths.clubs, label: '모임' }} />
       {upcoming.length === 0 ? (
-        <div className={styles.emptyCard}>
-          <CalendarDays aria-hidden className={styles.emptyIcon} />
-          <p className={styles.emptyTitle}>참여 중인 모임이 없어요</p>
-          <p className={styles.muted}>모임에 참여하면 다음 일정이 여기에 보여요.</p>
-          <ButtonLink to={paths.clubs} size="sm" variant="outline">
-            모임 둘러보기
-          </ButtonLink>
-        </div>
+        <EmptyState
+          compact
+          icon={<CalendarDays aria-hidden />}
+          title="참여 중인 모임이 없어요"
+          description="모임에 참여하면 다음 일정이 여기에 보여요."
+          action={
+            <ButtonLink to={paths.clubs} size="sm" variant="outline">
+              모임 둘러보기
+            </ButtonLink>
+          }
+        />
       ) : (
         <ul role="list" className={styles.clubs}>
           {upcoming.map(({ club, session }) => {
