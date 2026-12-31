@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Lock, Plus, Quote as QuoteIcon, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, Plus, Quote as QuoteIcon, Star, X } from 'lucide-react';
 import type { ReadingStatus } from '@/types/book';
 import { READING_STATUS_LABEL } from '@/types/book';
 import type { ShelfItem } from '@/store/selectors';
@@ -196,7 +196,7 @@ function Finished({
   return (
     <>
       <div className={styles.filterRow} data-fab-avoid>
-        <label className={styles.select}>
+        <label className={cn(styles.select, rating !== 'all' && styles.selectOn)}>
           <span className="sr-only">별점 필터</span>
           <select value={rating} onChange={(e) => onFilter({ rating: e.target.value === 'all' ? null : e.target.value })}>
             {RATING_FILTERS.map((r) => (
@@ -206,6 +206,12 @@ function Finished({
             ))}
           </select>
         </label>
+        {/* 필터를 고르면 바로 옆에 지우기 (#56 후속) */}
+        {filtered && (
+          <button type="button" className={styles.clear} onClick={() => onFilter({ tag: null, rating: null })}>
+            <X aria-hidden /> 필터 지우기
+          </button>
+        )}
         <ul role="list" className={styles.tagRow} aria-label="태그 필터">
           {tags.map(([t, n]) => (
             <li key={t}>
@@ -220,11 +226,6 @@ function Finished({
       <div className={styles.viewRow} data-fab-avoid>
         <p className={styles.resultCount} aria-live="polite">
           {filtered ? `${items.length}권 찾음` : `모두 ${items.length}권`}
-          {filtered && (
-            <button type="button" className={styles.clear} onClick={() => onFilter({ tag: null, rating: null })}>
-              필터 지우기
-            </button>
-          )}
         </p>
         <Tabs<View>
           label="보기 방식"
