@@ -31,17 +31,24 @@
 }
 
 .underline {
-  gap: var(--space-5);
-  border-bottom: 1px solid var(--color-border);
+  // 보이는 모양: 글자 사이 20px · 바닥선 · 고른 탭 글자 폭 밑줄 (화면마다 같음)
+  // 누르는 영역: 탭마다 좌우 10px 씩 넓혀 두 글자 탭(약 24px)도 44px — 겉모양은 그대로
+  margin-inline: -10px;
+  padding-bottom: 1px;
+  background: linear-gradient(var(--color-border), var(--color-border)) no-repeat center bottom / calc(100% - 20px) 1px;
   .tab {
+    justify-content: center;
+    min-width: 44px;
     height: 44px;
+    padding-inline: 10px;
     &::after {
       content: '';
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 2px;
+      left: 10px;
+      right: 10px;
+      // 바닥선 바로 위 한 줄 (기존 화면과 같은 굵기)
+      bottom: 0;
+      height: 1px;
       border-radius: var(--radius-full);
       background: var(--color-text);
       transform: scaleX(0);
@@ -53,21 +60,6 @@
     &[aria-selected='true'] .count {
       color: var(--color-text-brand);
     }
-  }
-}
-
-// 하위 탭 (underline + sm): 같은 모양을 한 단계 작게 — 글자 13px, 높이 32px, 간격 20px
-// 보이는 높이는 32px, 누르는 영역은 44px (항목이 적어 가로 스크롤 없이 표시)
-// 탭 최소 26px + 간격 20px ≥ 44px → 이웃 탭과 누르는 영역이 겹치지 않음
-.underline.sm {
-  gap: var(--space-5);
-  overflow: visible;
-  .tab {
-    @include hit-area;
-    justify-content: center;
-    min-width: 26px;
-    height: 32px;
-    font-size: var(--text-caption);
   }
 }
 

@@ -303,11 +303,11 @@
   }
 }
 // 표지가 앞을 보게 세운 책: 책등보다 조금 낮게, 양옆에 살짝 여유
-// 책등 / 표지 고르기: 공통 하위 탭(Tabs underline sm)을 오른쪽 끝에
+// 책등 / 표지 고르기: 기본 밑줄 탭을 오른쪽 끝에 (밑줄 탭은 한 가지 모양만 씀)
 .lookRow {
   display: flex;
   justify-content: flex-end;
-  margin-top: calc(var(--space-2) * -1);
+  margin-top: calc(var(--space-4) * -1);
   margin-bottom: calc(var(--space-6) * -1);
 }
 

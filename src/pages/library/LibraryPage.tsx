@@ -461,8 +461,6 @@ function ShelfView({ items }: { items: ShelfItem[] }) {
       <div className={styles.lookRow}>
         <Tabs<ShelfLook>
           label="책꽂이 모양"
-          variant="underline"
-          size="sm"
           value={look}
           onChange={changeLook}
           controls="shelf-books"
