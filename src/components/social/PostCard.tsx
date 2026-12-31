@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { MessageCircle } from 'lucide-react';
 import type { PostView } from '@/hooks/useSocial';
@@ -10,7 +11,8 @@ import { Avatar, BookCover, LikeButton, Spoiler } from '@/components/ui';
 import { MemberLink } from '@/components/social/MemberLink';
 import styles from './PostCard.module.scss';
 
-export function PostCard({ post, linked = true }: { post: PostView; linked?: boolean }) {
+/** headAction: 글 상세에서 작성자 줄 오른쪽에 두는 버튼 (예: 내 글 삭제, #30) */
+export function PostCard({ post, linked = true, headAction }: { post: PostView; linked?: boolean; headAction?: ReactNode }) {
   const member = useMemberLookup()(post.memberId);
   const findBook = useBookLookup();
   const book = post.bookId ? findBook(post.bookId) : undefined;
@@ -41,6 +43,7 @@ export function PostCard({ post, linked = true }: { post: PostView; linked?: boo
             </span>
           </MemberLink>
         )}
+        {!linked && headAction && <div className={styles.headAction}>{headAction}</div>}
       </header>
       <Spoiler active={post.spoiler}>
         {post.quote && (
