@@ -128,11 +128,11 @@ function YearSummary({ shelf }: { shelf: ShelfItem[] }) {
       </dl>
       <dl className={styles.summaryTaste}>
         <div>
-          <dt>많이 읽은 장르</dt>
+          <dt>{/* 모바일은 짧게 */}<span className={styles.wide}>많이 읽은 </span>장르</dt>
           <dd>{p.genres.slice(0, 3).map((g) => `${g.name} ${g.count}`).join(' · ')}</dd>
         </div>
         <div>
-          <dt>많이 읽은 작가</dt>
+          <dt><span className={styles.wide}>많이 읽은 </span>작가</dt>
           <dd>{authors.length ? authors.map((a) => `${a.name} ${a.count}`).join(' · ') : '아직 두 권 이상 읽은 작가가 없어요'}</dd>
         </div>
       </dl>
