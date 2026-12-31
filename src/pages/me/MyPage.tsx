@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ChevronRight, Eye, Pencil, Plus, Settings, UserPlus } from 'lucide-react';
+import { CalendarDays, ChevronRight, Eye, PenLine, Pencil, Plus, Settings, UserPlus } from 'lucide-react';
 import { SAMPLE_FOLLOWERS } from '@/mocks/social';
 import { useSocialStore } from '@/store/socialStore';
 import { useCloudStore } from '@/store/cloudStore';
@@ -133,7 +133,7 @@ function MyPageInner() {
         <div id="my-panel" role="tabpanel" className={styles.panel}>
           {tab === 'reviews' &&
             (reviews.length === 0 ? (
-              <EmptyState compact title="아직 쓴 후기가 없어요" description="다 읽은 책에 한 줄 평을 남기면 여기에 모여요." action={<ButtonLink to={paths.library}>서재로</ButtonLink>} />
+              <EmptyState compact icon={<PenLine aria-hidden />} title="아직 쓴 후기가 없어요" description="다 읽은 책에 한 줄 평을 남기면 여기에 모여요." action={<ButtonLink to={paths.library} size="sm" variant="outline">서재로</ButtonLink>} />
             ) : (
               <div className={styles.reviews}>
                 {reviews.map((r) => (
@@ -144,7 +144,7 @@ function MyPageInner() {
           {tab === 'lists' && <MyLists lists={lists} />}
           {tab === 'clubs' &&
             (clubs.length === 0 ? (
-              <EmptyState compact title="참여 중인 모임이 없어요" action={<ButtonLink to={paths.clubs}>모임 둘러보기</ButtonLink>} />
+              <EmptyState compact icon={<CalendarDays aria-hidden />} title="참여 중인 모임이 없어요" action={<ButtonLink to={paths.clubs} size="sm" variant="outline">모임 둘러보기</ButtonLink>} />
             ) : (
               <div className={styles.clubs}>
                 {clubs.map((c) => (

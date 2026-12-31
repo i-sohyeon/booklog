@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { PenLine, Plus } from 'lucide-react';
+import { MessageSquareText, PenLine, Plus } from 'lucide-react';
 import type { PostKind } from '@/types/social';
 import { POST_KIND_LABEL } from '@/types/social';
 import { useMyCloudId, usePosts } from '@/hooks/useSocial';
@@ -92,7 +92,7 @@ function Board() {
       </div>
       <div id="post-list" role="tabpanel" aria-label="글 목록" className={styles.posts}>
         {items.length === 0 ? (
-          <EmptyState compact title="아직 글이 없어요" description="첫 이야기를 남겨보세요." action={<ButtonLink to={paths.postNew}>글쓰기</ButtonLink>} />
+          <EmptyState compact icon={<MessageSquareText aria-hidden />} title="아직 글이 없어요" description="첫 이야기를 남겨보세요." action={<ButtonLink to={paths.postNew} size="sm">글쓰기</ButtonLink>} />
         ) : (
           items.map((p) => <PostCard key={p.id} post={p} />)
         )}

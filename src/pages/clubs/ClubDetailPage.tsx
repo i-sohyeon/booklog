@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
-import { Clock, Send, Video } from 'lucide-react';
+import { Clock, MessageCircle, Send, Video } from 'lucide-react';
 import { useSocialStore } from '@/store/socialStore';
 import { useBookLookup, useClubs, useMemberLookup } from '@/hooks/useSocial';
 import { formatRelative } from '@/lib/date';
@@ -159,7 +159,7 @@ export function ClubDetailPage() {
         <h2 id="thread-title" className={styles.h2}>
           모임 토론
         </h2>
-        {club.thread.length === 0 && <p className={styles.muted}>아직 이야기가 없어요.</p>}
+        {club.thread.length === 0 && <EmptyState compact icon={<MessageCircle aria-hidden />} title="아직 이야기가 없어요" />}
         <ul role="list" className={styles.thread}>
           {club.thread.map((c) => {
             const m = findMember(c.memberId);

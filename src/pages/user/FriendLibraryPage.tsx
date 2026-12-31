@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Library, Lock, MapPin, Quote as QuoteIcon, RotateCcw } from 'lucide-react';
+import { EyeOff, Library, Lock, MapPin, Quote as QuoteIcon, RotateCcw } from 'lucide-react';
 import type { ReadingStatus } from '@/types/book';
 import { READING_STATUS_LABEL } from '@/types/book';
 import { useAsync } from '@/hooks/useAsync';
@@ -101,7 +101,7 @@ function FriendLibrary() {
         shelf.error instanceof ShelfNotReadyError ? (
           <EmptyState title="친구 서재 기능을 준비 중이에요" description="서버 설정(002_friend_library.sql)이 아직 적용되지 않았어요." />
         ) : (
-          <ErrorState onRetry={shelf.retry} />
+          <ErrorState compact onRetry={shelf.retry} />
         )
       ) : (
         <Shelf records={shelf.data} libraryPublic={Boolean(profile?.libraryPublic)} nickname={isMe ? '나' : member.nickname} isMe={isMe} />
@@ -155,6 +155,7 @@ function Shelf({ records, libraryPublic, nickname, isMe }: { records: ShelfRecor
     return (
       <EmptyState
         compact
+        icon={<EyeOff aria-hidden />}
         title={isMe ? '아직 친구에게 보이는 기록이 없어요' : '아직 공개한 기록이 없어요'}
         description={
           isMe
