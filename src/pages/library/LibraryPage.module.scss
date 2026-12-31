@@ -303,12 +303,10 @@
   }
 }
 // 표지가 앞을 보게 세운 책: 책등보다 조금 낮게, 양옆에 살짝 여유
-// 책등 / 표지 고르기: 기본 밑줄 탭을 오른쪽 끝에 (밑줄 탭은 한 가지 모양만 씀)
+// 책등 / 표지 고르기: 마이 '내 활동' 탭과 같은 배치 — 왼쪽 정렬 · 바닥선 화면 폭 전체
+// 아래 연도 묶음과의 간격은 16px (묶음 사이 32px에서 줄임)
 .lookRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: calc(var(--space-4) * -1);
-  margin-bottom: calc(var(--space-6) * -1);
+  margin-bottom: calc(var(--space-8) * -1 + var(--space-4));
 }
 
 // 표지만: 스티커판처럼 작은 표지를 촘촘하게 (320px 5칸 · 390px 6칸 · 태블릿 이상 더 많이)
